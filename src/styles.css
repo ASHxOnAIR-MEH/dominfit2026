@@ -1,0 +1,154 @@
+:root {
+  --ivory: #f8f1de;
+  --ink: #25282a;
+  --muted: #525754;
+  --teal: #1b8a82;
+  --header: 60px;
+  --pad: clamp(20px, 5vw, 88px);
+  --serif: 'Instrument Serif', 'Times New Roman', serif;
+  --sans: 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: var(--header); background: var(--ivory); }
+body { margin: 0; background: var(--ivory); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; border-radius: 4px; }
+
+.skip { position: absolute; left: 12px; top: -60px; background: var(--ink); color: var(--ivory); padding: 8px 14px; border-radius: 6px; z-index: 100; }
+.skip:focus { top: 8px; }
+
+/* compact sticky header with Domain Fit brand at top-left */
+.site-header { position: sticky; top: 0; z-index: 50; height: var(--header); display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 var(--pad); background: rgba(248, 241, 222, 0.94); border-bottom: 1px solid rgba(37, 40, 42, 0.08); backdrop-filter: blur(8px); }
+.brand { display: inline-flex; align-items: center; text-decoration: none; }
+.brand img { height: 28px; width: auto; }
+.wordmark { font-family: var(--serif); font-size: 1.7rem; letter-spacing: -0.01em; line-height: 1; }
+.nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 36px); font-size: 0.95rem; }
+.nav__link { text-decoration: none; opacity: 0.8; transition: opacity 0.2s; }
+.nav__link:hover { opacity: 1; }
+
+.btn { display: inline-block; background: var(--ink); color: var(--ivory); text-decoration: none; font-weight: 500; font-size: 1rem; padding: 0.95em 1.7em; border-radius: 999px; transition: background 0.25s, transform 0.25s; }
+.btn:hover { background: var(--teal); }
+.btn--small { font-size: 0.9rem; padding: 0.65em 1.2em; white-space: nowrap; }
+.btn--large { font-size: 1.1rem; padding: 1.1em 2.1em; }
+
+/* spacious full-screen stage per chapter, section after section */
+.chapter { position: relative; height: calc(var(--len) * 1svh); border-bottom: 1px solid rgba(37, 40, 42, 0.06); }
+.anchor { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
+
+.stage,
+.chapter-still {
+  --stageH: calc(100svh - var(--header));
+  position: sticky;
+  top: var(--header);
+  width: 100%;
+  height: var(--stageH);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--top-bg, var(--ivory)) 0%, var(--top-bg, var(--ivory)) 82%, var(--bot-bg, var(--ivory)) 86%, var(--bot-bg, var(--ivory)) 100%);
+}
+.chapter-still { position: relative; top: auto; min-height: var(--stageH); border-bottom: 1px solid rgba(37, 40, 42, 0.06); }
+
+/* Layer 1: Background poster + FrameCanvas filling inset: 0 (never cropping top/bottom) */
+.art,
+.frame,
+.frame__poster,
+.frame__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.art { z-index: 0; pointer-events: none; }
+.frame__poster { object-fit: contain; object-position: var(--wx, 95%) 100%; }
+.frame__canvas { opacity: 0; }
+.frame__canvas[data-ready] { opacity: 1; }
+
+/* Layer 2: Subtle local ivory gradient behind text only where the illustration needs it */
+.scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.pos-mid-left .scrim {
+  background: radial-gradient(ellipse 34% 42% at 15% 50%, color-mix(in srgb, var(--top-bg) 78%, transparent) 0%, color-mix(in srgb, var(--top-bg) 35%, transparent) 55%, transparent 100%);
+}
+.pos-top-left .scrim {
+  background: radial-gradient(ellipse 36% 32% at 16% 13%, color-mix(in srgb, var(--top-bg) 82%, transparent) 0%, color-mix(in srgb, var(--top-bg) 38%, transparent) 55%, transparent 100%);
+}
+.pos-bot-left .scrim {
+  background: radial-gradient(ellipse 34% 34% at 15% 80%, color-mix(in srgb, var(--top-bg) 82%, transparent) 0%, color-mix(in srgb, var(--top-bg) 38%, transparent) 55%, transparent 100%);
+}
+
+/* Layer 3: Foreground HTML copy & CTA over the artwork */
+.copy { position: absolute; z-index: 2; left: var(--pad); width: min(36vw, 520px); }
+.pos-mid-left .copy { top: 50%; transform: translateY(-50%); }
+.pos-top-left .copy { top: clamp(22px, 4.5svh, 46px); width: min(38vw, 520px); }
+.pos-bot-left .copy { bottom: clamp(48px, 14svh, 132px); width: min(34vw, 480px); }
+
+/* Editorial typography */
+.headline { font-family: var(--serif); font-weight: 400; font-size: clamp(2.5rem, 4.3vw, 4.9rem); line-height: 1.02; letter-spacing: -0.015em; margin: 0 0 clamp(12px, 1.8vw, 24px); }
+.pos-top-left .headline { font-size: clamp(2.3rem, 3.8vw, 4.3rem); margin-bottom: clamp(8px, 1.2vw, 16px); }
+.line { display: block; width: fit-content; max-width: 100%; overflow: hidden; padding: 0.06em 0.04em 0.14em; margin-bottom: -0.1em; }
+.line__inner { display: inline-block; will-change: transform, opacity; }
+.line-static { display: block; }
+.support { max-width: 30ch; will-change: transform, opacity; }
+.pos-top-left .support { max-width: 32ch; }
+.support p { font-size: clamp(1.02rem, 1.3vw, 1.25rem); line-height: 1.48; color: var(--muted); margin: 0 0 clamp(16px, 2vw, 26px); }
+.pos-top-left .support p,
+.pos-bot-left .support p { margin-bottom: 0; }
+.roles { list-style: none; padding: 0; margin: 12px 0 0; columns: 2; column-gap: 24px; font-size: 0.92rem; line-height: 1.35; max-width: 42ch; }
+.roles li { break-inside: avoid; padding: 5px 0; border-top: 1px solid rgba(37, 40, 42, 0.15); }
+#clinical-panel .copy { width: min(26vw, 370px); }
+#clinical-panel .headline { font-size: clamp(2.2rem, 3.5vw, 4rem); }
+#clinical-panel .support { max-width: 26ch; }
+.roles-gap { font-size: 0.8rem; color: var(--teal); margin-top: 8px; }
+
+/* Closing section & footer */
+.closing { min-height: calc(100svh - var(--header)); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 36px; padding: 120px var(--pad); }
+.closing__h { font-size: clamp(2.8rem, 7.5vw, 8rem); max-width: 14ch; margin: 0; }
+.footer { padding: 36px var(--pad); border-top: 1px solid rgba(37, 40, 42, 0.1); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.motion-toggle { background: none; border: 1px solid rgba(37, 40, 42, 0.22); color: var(--muted); font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.motion-toggle:hover { border-color: var(--ink); color: var(--ink); }
+
+/* Portrait / mobile: keep full-stage background (never stack picture below text in normal flow) */
+@media (max-aspect-ratio: 21/20) {
+  .frame__poster { object-fit: contain; object-position: 50% var(--py, 84%); }
+}
+
+@media (max-width: 820px) {
+  :root { --header: 56px; }
+  .nav__link { display: none; }
+  .nav { gap: 10px; }
+  .chapter { height: calc(var(--len) * 0.72svh); }
+
+  .copy,
+  .pos-mid-left .copy,
+  .pos-top-left .copy,
+  .pos-bot-left .copy,
+  #clinical-panel .copy {
+    left: 20px;
+    right: 20px;
+    top: clamp(24px, 5.5svh, 52px);
+    bottom: auto;
+    transform: none;
+    width: auto;
+  }
+
+  .pos-mid-left .scrim,
+  .pos-top-left .scrim,
+  .pos-bot-left .scrim {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--top-bg) 92%, transparent) 0%, color-mix(in srgb, var(--top-bg) 72%, transparent) 26%, transparent 48%);
+  }
+
+  .headline,
+  .pos-top-left .headline,
+  #clinical-panel .headline { font-size: clamp(2.05rem, 8.8vw, 2.85rem); margin-bottom: 10px; }
+  .support,
+  .pos-top-left .support,
+  #clinical-panel .support { max-width: 34ch; }
+  .support p { font-size: 1rem; line-height: 1.45; margin-bottom: 16px; }
+  .roles { columns: 1; font-size: 0.85rem; }
+  .roles li { padding: 3px 0; }
+  .closing { padding: 80px 20px; }
+}
+
+@media (max-height: 520px) and (min-width: 821px) {
+  .headline, .pos-top-left .headline { font-size: 2.1rem; }
+}
