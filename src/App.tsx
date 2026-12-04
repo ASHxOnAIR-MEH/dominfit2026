@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { MotionConfig, motion } from 'motion/react'
-import { bookingHref, LOGO_SRC } from './config'
+import { LOGO_SRC } from './config'
+import { BookingModal } from './BookingModal'
 import { chapters, frameSets } from './chapters'
 import { ChapterView } from './Chapter'
 
-function Header() {
+function Header({ onBook }: { onBook: () => void }) {
   return (
     <motion.header
       className="site-header"
@@ -18,7 +19,7 @@ function Header() {
       <nav className="nav" aria-label="Primary">
         <a href="#programme" className="nav__link">Programme</a>
         <a href="#panel" className="nav__link">Clinical panel</a>
-        <a href={bookingHref} className="btn btn--small">Book free orientation</a>
+        <button type="button" onClick={onBook} className="btn btn--small">Book free orientation</button>
       </nav>
     </motion.header>
   )
@@ -28,17 +29,20 @@ export default function App() {
   const [staticMode, setStaticMode] = useState(() =>
     typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('static') === '1',
   )
+  const [bookingOpen, setBookingOpen] = useState(false)
+  const openBooking = useCallback(() => setBookingOpen(true), [])
+  const closeBooking = useCallback(() => setBookingOpen(false), [])
 
   return (
     <MotionConfig reducedMotion="never">
       <a className="skip" href="#main">Skip to content</a>
-      <Header />
+      <Header onBook={openBooking} />
       <main id="main">
         <span id="top" />
-        {chapters.map((c) => <ChapterView key={c.id} c={c} staticMode={staticMode} />)}
+        {chapters.map((c) => <ChapterView key={c.id} c={c} staticMode={staticMode} onBook={openBooking} />)}
         <section id="orientation" className="closing" aria-labelledby="closing-h">
           <h2 id="closing-h" className="headline closing__h">Start with a free 15-minute orientation.</h2>
-          <a className="btn btn--large" href={bookingHref}>Book free orientation</a>
+          <button type="button" className="btn btn--large" onClick={openBooking}>Book free orientation</button>
         </section>
       </main>
       <footer className="footer">
@@ -47,6 +51,7 @@ export default function App() {
           {staticMode ? 'Enable scroll animation' : 'Switch to static stills'}
         </button>
       </footer>
+      <BookingModal open={bookingOpen} onClose={closeBooking} />
       <span hidden data-frames={Object.keys(frameSets).length} />
     </MotionConfig>
   )

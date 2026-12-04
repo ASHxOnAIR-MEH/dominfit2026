@@ -28,7 +28,7 @@ a { color: inherit; }
 .nav__link { text-decoration: none; opacity: 0.8; transition: opacity 0.2s; }
 .nav__link:hover { opacity: 1; }
 
-.btn { display: inline-block; background: var(--ink); color: var(--ivory); text-decoration: none; font-weight: 500; font-size: 1rem; padding: 0.95em 1.7em; border-radius: 999px; transition: background 0.25s, transform 0.25s; }
+.btn { display: inline-block; background: var(--ink); color: var(--ivory); text-decoration: none; font-family: inherit; font-weight: 500; font-size: 1rem; padding: 0.95em 1.7em; border: 0; border-radius: 999px; cursor: pointer; transition: background 0.25s, transform 0.25s; }
 .btn:hover { background: var(--teal); }
 .btn--small { font-size: 0.9rem; padding: 0.65em 1.2em; white-space: nowrap; }
 .btn--large { font-size: 1.1rem; padding: 1.1em 2.1em; }
@@ -106,6 +106,28 @@ a { color: inherit; }
 .footer { padding: 36px var(--pad); border-top: 1px solid rgba(37, 40, 42, 0.1); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .motion-toggle { background: none; border: 1px solid rgba(37, 40, 42, 0.22); color: var(--muted); font: inherit; font-size: 0.85rem; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
 .motion-toggle:hover { border-color: var(--ink); color: var(--ink); }
+
+/* Booking orientation modal */
+.modal-backdrop { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(37, 40, 42, 0.42); backdrop-filter: blur(4px); }
+.modal { width: min(100%, 460px); max-height: calc(100svh - 40px); overflow-y: auto; background: var(--ivory); color: var(--ink); border: 1px solid rgba(37, 40, 42, 0.12); border-radius: 20px; padding: clamp(22px, 4vw, 34px); box-shadow: 0 24px 64px rgba(37, 40, 42, 0.22); }
+.modal__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.modal__title { font-family: var(--serif); font-weight: 400; font-size: clamp(1.9rem, 3.2vw, 2.5rem); line-height: 1.05; margin: 0 0 8px; }
+.modal__sub { font-size: 0.95rem; line-height: 1.45; color: var(--muted); margin: 0; }
+.modal__close { flex-shrink: 0; width: 36px; height: 36px; border-radius: 999px; border: 1px solid rgba(37, 40, 42, 0.16); background: transparent; color: var(--ink); font-size: 1.4rem; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background 0.2s, border-color 0.2s; }
+.modal__close:hover { background: rgba(37, 40, 42, 0.06); border-color: var(--ink); }
+.modal__form { display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field__label { font-size: 0.88rem; font-weight: 500; color: var(--ink); }
+.field input,
+.field textarea { width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: rgba(255, 255, 255, 0.68); border: 1px solid rgba(37, 40, 42, 0.18); border-radius: 12px; padding: 11px 14px; resize: vertical; transition: border-color 0.2s, background 0.2s; }
+.field input::placeholder,
+.field textarea::placeholder { color: rgba(82, 87, 84, 0.65); }
+.field input:focus,
+.field textarea:focus { outline: none; border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px rgba(27, 138, 130, 0.15); }
+.modal__error { margin: 2px 0 0; font-size: 0.88rem; color: #b03020; }
+.modal__actions { margin-top: 6px; }
+.modal__submit { width: 100%; text-align: center; background: var(--teal); }
+.modal__submit:hover { background: var(--ink); }
 
 /* Portrait / mobile: keep full-stage background (never stack picture below text in normal flow) */
 @media (max-aspect-ratio: 21/20) {

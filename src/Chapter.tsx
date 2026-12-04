@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { cubicBezier, motion, useMotionValue, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
-import { bookingHref } from './config'
 import { CLINICAL_ROLES } from './content/clinicalRoles'
 import { FrameCanvas } from './FrameCanvas'
 import { frameSets, type Chapter } from './chapters'
@@ -143,7 +142,7 @@ function Roles({ show }: { show: boolean }) {
   )
 }
 
-function Copy({ c, p, mobile }: { c: Chapter; p: MotionValue<number>; mobile: boolean }) {
+function Copy({ c, p, mobile, onBook }: { c: Chapter; p: MotionValue<number>; mobile: boolean; onBook: () => void }) {
   const ease = c.ease === 'gentle' ? gentleOut : softOut
   const off: Offsets = {
     enterY: mobile ? 24 : 48,
@@ -164,7 +163,7 @@ function Copy({ c, p, mobile }: { c: Chapter; p: MotionValue<number>; mobile: bo
           </h2>
           <div className="support">
             <p>{c.copy}</p>
-            {c.cta && <a className="btn" href={bookingHref}>Book free orientation</a>}
+            {c.cta && <button type="button" className="btn" onClick={onBook}>Book free orientation</button>}
           </div>
         </motion.div>
       </div>
@@ -197,7 +196,7 @@ function Scrim({ c, p }: { c: Chapter; p: MotionValue<number> }) {
   return <motion.div className="scrim" aria-hidden="true" style={{ opacity }} />
 }
 
-export function StillChapter({ c }: { c: Chapter }) {
+export function StillChapter({ c, onBook }: { c: Chapter; onBook: () => void }) {
   const set = frameSets[c.folder]
   const idx = Math.round(c.still * (set.count - 1))
   const { fit } = c
@@ -233,7 +232,7 @@ export function StillChapter({ c }: { c: Chapter }) {
         </h2>
         <div className="support">
           <p>{c.copy}</p>
-          {c.cta && <a className="btn" href={bookingHref}>Book free orientation</a>}
+          {c.cta && <button type="button" className="btn" onClick={onBook}>Book free orientation</button>}
           {c.n === 10 && <Roles show />}
         </div>
       </div>
@@ -241,12 +240,12 @@ export function StillChapter({ c }: { c: Chapter }) {
   )
 }
 
-export function ChapterView({ c, staticMode }: { c: Chapter; staticMode?: boolean }) {
-  if (staticMode) return <StillChapter c={c} />
-  return <MotionChapter c={c} />
+export function ChapterView({ c, staticMode, onBook }: { c: Chapter; staticMode?: boolean; onBook: () => void }) {
+  if (staticMode) return <StillChapter c={c} onBook={onBook} />
+  return <MotionChapter c={c} onBook={onBook} />
 }
 
-function MotionChapter({ c }: { c: Chapter }) {
+function MotionChapter({ c, onBook }: { c: Chapter; onBook: () => void }) {
   const ref = useRef<HTMLElement>(null)
   const mobile = useMedia('(max-width: 820px)')
   const progress = useChapterProgress(ref)
@@ -281,7 +280,7 @@ function MotionChapter({ c }: { c: Chapter }) {
           />
         </div>
         <Scrim c={c} p={progress} />
-        <Copy c={c} p={progress} mobile={mobile} />
+        <Copy c={c} p={progress} mobile={mobile} onBook={onBook} />
       </div>
     </section>
   )
