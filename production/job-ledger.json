@@ -1,0 +1,32 @@
+{
+  "approved_ceiling_credits": 12.49,
+  "starting_balance_credits": 1000.0,
+  "current_balance_credits": 999.76,
+  "spent_credits": 0.24,
+  "jobs": [
+    {
+      "step": "character_reference_member",
+      "name": "Arjun (Member)",
+      "job_id": "b651f46b-aa58-498c-a37f-bb2f1b3a45b3",
+      "model": "soul_2",
+      "settings": { "quality": "2k", "aspect_ratio": "3:4", "count": 1 },
+      "quoted_credits": 0.12,
+      "actual_credits": 0.12,
+      "dimensions": "1536x2048",
+      "local_path": "production/references/member/arjun-master.png",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3My1XbiBcD5YUGHVNA2UKo2lEOb/hf_20261208_032042_b651f46b-aa58-498c-a37f-bb2f1b3a45b3.png"
+    },
+    {
+      "step": "character_reference_trainer",
+      "name": "Adith (Trainer)",
+      "job_id": "e66e11f0-c7b7-4b50-9887-972c7303fb3b",
+      "model": "soul_2",
+      "settings": { "quality": "2k", "aspect_ratio": "3:4", "count": 1 },
+      "quoted_credits": 0.12,
+      "actual_credits": 0.12,
+      "dimensions": "1536x2048",
+      "local_path": "production/references/trainer/adith-master.png",
+      "result_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3My1XbiBcD5YUGHVNA2UKo2lEOb/hf_20261208_032042_e66e11f0-c7b7-4b50-9887-972c7303fb3b.png"
+    }
+  ]
+}

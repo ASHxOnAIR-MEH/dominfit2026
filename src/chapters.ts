@@ -180,7 +180,7 @@ export const chapters: Chapter[] = [
   {
     id: 'follow-ups',
     n: 8,
-    folder: 9,
+    folder: 8,
     title: ['Regular follow-ups', 'and feedback'],
     copy: 'When your week changes, you and your coach can adjust the plan.',
     len: 580,
@@ -197,7 +197,7 @@ export const chapters: Chapter[] = [
   {
     id: 'healthy',
     n: 9,
-    folder: 8,
+    folder: 9,
     title: ['Healthy', 'and happy'],
     copy: 'Feel more confident in your everyday routine.',
     len: 560,
