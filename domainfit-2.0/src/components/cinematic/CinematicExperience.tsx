@@ -14,7 +14,7 @@ function CinematicChapter({ ch }: { ch: ChapterConfig }) {
 
   return (
     <section ref={ref} id={ch.id} className="relative h-[340svh] w-full bg-[#171717]">
-      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+      <div className="sticky top-16 h-[calc(100svh-4rem)] w-full overflow-hidden">
         {scene?.urls?.length ? (
           <FrameCanvas
             urls={scene.urls}

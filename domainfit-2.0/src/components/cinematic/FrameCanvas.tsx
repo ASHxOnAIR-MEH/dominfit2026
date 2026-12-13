@@ -61,12 +61,13 @@ export function FrameCanvas({ urls, progress, focusX, focusY, priority }: Props)
       }
       if (!img?.complete || !img.naturalWidth) return
 
-      const zoom = 1 + currentP * 0.05
+      const zoom = 1 + currentP * 0.04
       const s = Math.max(cw / img.naturalWidth, ch / img.naturalHeight) * zoom
       const dw = Math.round(img.naturalWidth * s)
       const dh = Math.round(img.naturalHeight * s)
       const dx = Math.round((cw - dw) * focusX)
-      const dy = Math.round((ch - dh) * focusY)
+      // Bias vertical framing toward the top (0.15) so heads and upper bodies stay visible
+      const dy = Math.round((ch - dh) * Math.min(focusY, 0.15))
       ctx.drawImage(img, dx, dy, dw, dh)
       lastDrawnIdx = idx
     }
