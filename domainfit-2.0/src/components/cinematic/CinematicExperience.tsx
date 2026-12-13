@@ -13,7 +13,7 @@ function CinematicChapter({ ch }: { ch: ChapterConfig }) {
   const textY = useTransform(scrollYProgress, [0, 0.1, 0.72, 0.9], [28, 0, 0, -24])
 
   return (
-    <section ref={ref} id={ch.id} className="relative h-[340svh] w-full bg-[#171717]">
+    <section ref={ref} id={ch.id} className="relative h-[460svh] w-full bg-[#171717]">
       <div className="sticky top-16 h-[calc(100svh-4rem)] w-full overflow-hidden">
         {scene?.urls?.length ? (
           <FrameCanvas

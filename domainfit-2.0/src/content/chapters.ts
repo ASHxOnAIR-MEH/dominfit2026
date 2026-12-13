@@ -73,7 +73,7 @@ export const chapters: ChapterConfig[] = [
     copy: 'Build nutritional habits that fit your lifestyle.',
     align: 'left',
     focusX: 0.55,
-    focusY: 0.45,
+    focusY: 0.65,
   },
   {
     n: 7,

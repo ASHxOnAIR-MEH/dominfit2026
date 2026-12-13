@@ -66,8 +66,7 @@ export function FrameCanvas({ urls, progress, focusX, focusY, priority }: Props)
       const dw = Math.round(img.naturalWidth * s)
       const dh = Math.round(img.naturalHeight * s)
       const dx = Math.round((cw - dw) * focusX)
-      // Bias vertical framing toward the top (0.15) so heads and upper bodies stay visible
-      const dy = Math.round((ch - dh) * Math.min(focusY, 0.15))
+      const dy = Math.round((ch - dh) * focusY)
       ctx.drawImage(img, dx, dy, dw, dh)
       lastDrawnIdx = idx
     }
