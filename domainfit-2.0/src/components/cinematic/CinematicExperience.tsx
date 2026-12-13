@@ -27,8 +27,6 @@ function CinematicChapter({ ch }: { ch: ChapterConfig }) {
           <div className="h-full w-full bg-gradient-to-br from-[#650D1D] to-[#171717]" />
         )}
 
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-full max-w-2xl bg-gradient-to-r from-white/85 via-white/55 to-transparent" />
-
         <motion.div
           style={{ opacity: textOpacity, y: textY }}
           className="absolute inset-0 flex items-center px-6 md:px-16"
