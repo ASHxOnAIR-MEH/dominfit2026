@@ -1,0 +1,82 @@
+import { useRef } from 'react'
+import { motion, useScroll, useTransform } from 'motion/react'
+import { Link } from 'react-router-dom'
+import { chapters, sceneManifest, type ChapterConfig } from '../../content/chapters'
+import { FrameCanvas } from './FrameCanvas'
+
+function CinematicChapter({ ch }: { ch: ChapterConfig }) {
+  const ref = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] })
+  const scene = sceneManifest[String(ch.n)]
+
+  const textOpacity = useTransform(scrollYProgress, [0, 0.1, 0.72, 0.9], [0, 1, 1, 0])
+  const textY = useTransform(scrollYProgress, [0, 0.1, 0.72, 0.9], [28, 0, 0, -24])
+
+  return (
+    <section ref={ref} id={ch.id} className="relative h-[340svh] w-full bg-[#171717]">
+      <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
+        {scene?.urls?.length ? (
+          <FrameCanvas
+            urls={scene.urls}
+            progress={scrollYProgress}
+            focusX={ch.focusX}
+            focusY={ch.focusY}
+            priority={ch.n <= 2}
+          />
+        ) : (
+          <div className="h-full w-full bg-gradient-to-br from-[#650D1D] to-[#171717]" />
+        )}
+
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-full max-w-2xl bg-gradient-to-r from-white/85 via-white/55 to-transparent" />
+
+        <motion.div
+          style={{ opacity: textOpacity, y: textY }}
+          className="absolute inset-0 flex items-center px-6 md:px-16"
+        >
+          <div className="max-w-xl text-[#171717]">
+            <h2 className="text-3xl font-semibold tracking-tight leading-tight md:text-5xl">
+              {ch.lines.map((line, i) => (
+                <span key={i} className="block">
+                  {line}
+                </span>
+              ))}
+            </h2>
+            {ch.copy && (
+              <p className="mt-4 text-base text-[#171717]/80 md:text-lg">{ch.copy}</p>
+            )}
+            {(ch.cta || ch.secondaryCta) && (
+              <div className="mt-6 flex flex-wrap gap-3">
+                {ch.cta && (
+                  <Link
+                    to={ch.cta.to}
+                    className="rounded-full bg-[#800020] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#B91C35]"
+                  >
+                    {ch.cta.label}
+                  </Link>
+                )}
+                {ch.secondaryCta && (
+                  <Link
+                    to={ch.secondaryCta.to}
+                    className="rounded-full border border-[#171717]/30 bg-white/75 px-6 py-3 text-sm font-medium text-[#171717] backdrop-blur-sm transition hover:bg-white"
+                  >
+                    {ch.secondaryCta.label}
+                  </Link>
+                )}
+              </div>
+            )}
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  )
+}
+
+export function CinematicExperience() {
+  return (
+    <div className="w-full">
+      {chapters.map((ch) => (
+        <CinematicChapter key={ch.n} ch={ch} />
+      ))}
+    </div>
+  )
+}

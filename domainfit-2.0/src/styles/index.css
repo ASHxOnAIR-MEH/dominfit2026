@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+:root {
+  --df-burgundy: #800020;
+  --df-burgundy-deep: #650D1D;
+  --df-red: #A6192E;
+  --df-red-hover: #B91C35;
+  --df-white: #FFFFFF;
+  --df-offwhite: #F5F3F3;
+  --df-rose: #FCEEF0;
+  --df-charcoal: #171717;
+  --df-text-secondary: #626262;
+  --df-border: #E8E1E3;
+}
+
+html {
+  font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  scroll-behavior: smooth;
+}

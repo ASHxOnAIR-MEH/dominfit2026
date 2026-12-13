@@ -1,0 +1,32 @@
+{
+  "name": "domainfit-2.0",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "manifest": "node scripts/build-manifest.mjs",
+    "predev": "node scripts/build-manifest.mjs",
+    "dev": "vite --port 5174 --strictPort",
+    "prebuild": "node scripts/build-manifest.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5175",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "frames:extract": "node scripts/extract-frames.mjs",
+    "frames:placeholders": "node scripts/make-placeholders.mjs",
+    "assets:validate": "node scripts/validate-assets.mjs",
+    "assets:optimize": "node scripts/optimize-assets.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.91.0",
+    "motion": "^15.0.2",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5"
+  }
+}

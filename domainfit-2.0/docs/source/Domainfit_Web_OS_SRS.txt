@@ -1,0 +1,213 @@
+﻿
+SYSTEM ARCHITECTURE & FUNCTIONAL SPECIFICATION
+Domainfit Web Operating System & Operational Engine
+Multi-Layer Enterprise Platform Linking Admin/Manager Operations, Personal Coaches, White-Labeled Domainer Portals, and Longitudinal Clinical Research
+
+Document Version
+v1.0 — Production Engineering Blueprint
+Primary Clinical Lead
+Dr. Ragesh S, MBBS, FSM
+Platform Type
+Multi-Tenant Web Application & Operational Engine
+Master Time Zone
+Indian Standard Time (IST / UTC+5:30)
+Access Architecture
+3 Operational Login Layers + 1 Restricted Research Portal
+Currency & Reward Unit
+Rs. (INR)  |  1 Fitcoin = Rs. 1
+
+1. End-to-End Operational Execution Pipeline
+The Domainfit Operating System is designed as a unified operational engine that governs the complete client journey—from initial lead acquisition via digital marketing or partner clinics through structured daily workouts, clinical facility routing, gamified adherence rewards, retention tracking, and peer-reviewed clinical research.
+Stage
+Operational Workflow Step
+Responsible Layer
+System Trigger & Output
+Stage 1
+Lead Acquisition (Digital Marketing / Clinic Referral)
+Admin / CRM
+Captures prospect source, contact details, and referring clinic tag (if applicable).
+Stage 2
+Telecalling & Orientation Booking
+Telecaller / Manager
+Daily 07:00 PM IST summary logged; prospect booked into orientation/demo session.
+Stage 3
+Orientation Attendance & First Payment
+Manager / Admin
+Converts lead to active Domainer upon first payment; triggers onboarding workflow.
+Stage 4
+Coach Assignment & Clinic Facility Split
+Admin / Manager
+Assigns Personal Coach .Change Personal coach ; configures Clinic-provided vs. Domainfit-provided facilities.
+Stage 5
+Initial Evaluation & Time Zone Sync
+Coach / Domainer
+Records baseline clinical/fitness data; syncs international time zone with IST; assigns Level (1–10).
+Stage 6
+Batch Allocation (Max 10 / Session)
+System / Manager
+Places Domainer into 35-min Mon–Fri batch matching Level & Time Slot (auto-spawns overflow batch at >10).
+Stage 7
+Weekly Execution & WhatsApp Automation
+Coach / System
+Mon–Fri 35-min workout (+5 Fitcoins), Sat active recovery, Sun 35-min meditation (+10 Fitcoins); T-1 hr WhatsApp alerts & daily habit check-ins.
+Stage 8
+Inter-Sessional Clinical Mediation
+Personal Coach
+Routes clinic-referred Domainers back to parent clinic for available doctor/lab services; books Domainfit specialists for remaining needs.
+Stage 9
+Weekly/Monthly Follow-Ups & Level-Up
+Personal Coach
+Complete follow-up metrics, escalates Domainer across Fitness Levels 1–10, and awards challenge Fitcoins.
+Stage 10
+CRM Analytics & Longitudinal Research
+Manager / Dr. Ragesh S
+Tracks retention cohorts from Demo Date; feeds longitudinal baseline-to-follow-up deltas to Research Portal.
+
+1.1 Core Architectural & Business Rules
+Non-Negotiable System Logic & Constraints
+• Silent White-Label Partner Architecture: When a Domainer is tagged to a partner clinic, the Domainer portal dynamically suppresses all 'Domainfit' branding, logos, and text, displaying exclusively the partner clinic's brand identity.
+• Facility Routing Rule: Clinic-referred Domainers are routed back to their parent clinic for doctor consultations and medical/diagnostic facilities available there. Domainfit supplies only the remaining unfulfilled services.
+• Batch Capacity & Auto-Overflow: Mon–Fri 35-minute workout batches are strictly capped at 10 Domainers per coach per time slot per fitness level. When an 11th Domainer selects the same time slot and level, the system automatically creates a new overflow batch requiring another Personal Coach. Sunday meditation batches have no participant limit.
+• Time Zone Normalization: All coach schedules run on Indian Standard Time (IST). International Domainers enter their local time zone during initial evaluation; the engine converts session schedules and dispatches T-1 hour WhatsApp reminders in the Domainer's local time.
+• Fitcoin Internal Economy: 1 Fitcoin = Rs. 1. Earned via attendance (+5 Mon–Fri workout, +10 Sunday meditation) and coach bonuses. Redeemable for next monthly package subscription or Domainfit products; clicking 'Redeemed' resets balance to 0.
+
+2. Multi-Layer Login & Role-Based Access Control (RBAC)
+The web application enforces strict role-based authentication and row-level data isolation across three primary operational login portals and one restricted clinical research interface:
+Login Layer
+Authorized Roles
+Authentication & Data Isolation Scope
+Layer 1: Admin / Manager Login
+System Admin, Operations Manager
+Full organizational access: CRM reporting, clinic & facility registry, new clinic registration, new coach registration, coach login credential generation, Setting payment for 8  level pay and position names, coach HR/8-level pay/incentives, batch scheduling, client lifecycle, client login credential generation and registry, Fitcoin redemption desk, and retention analytics, individual domainer all data access.
+Layer 2: Personal Coach Login
+Personal Coaches (Levels 1–8)
+Scoped strictly to assigned batches and assigned Domainers: today/tomorrow/future action queues, attendance marking, follow up evaluations, level escalations, habit assignment (max 5), bonus Fitcoins, and coach motivation board.
+Layer 3: Domainer (Client) Login
+Enrolled Clients
+Individual client view with dynamic white-label skinning (Clinic-only branding if clinic-tagged): initial/follow-up records, attendance calendar, habit analytics, Fitcoin wallet, consultation notes folder, and manager complaint desk.
+Layer 4: Research Portal (Restricted)
+Dr. Ragesh S, MBBS, FSM (Exclusive)
+Hard-coded user-ID/role lock with MFA; hidden from all other Admin, Manager, Coach, and Domainer accounts. Aggregates longitudinal baseline-to-follow-up datasets for scientific publication.
+
+3. Functional Requirements by Login Layer
+3.1 Layer 1: Admin / Manager Portal
+A. Daily Telecalling & Orientation Reporting Engine (07:00 PM IST)
+• Mandatory Daily Submission: Triggered every day after the evening orientation session at 07:00 PM IST for Manager entry.
+• Required Metrics: Total enquiries received, total calls completed, prospects briefed ('Discussed about Domainfit'), orientation sessions booked, and orientation sessions attended.
+• Automated Funnel Ratios: System calculates daily and cumulative conversion rates (Enquiry → Discussed → Booked → Attended) with historical date-range filtering.
+B. Partner Clinic Registry & Facility Tagging Engine
+• Clinic Master CRUD: Add, edit, or deactivate partner clinics (Clinic Name, Address/Branch, Brand Logo & Theme Colors for white-label masking, Contact Person).
+• Clinic Facility Checklist: Define specific medical and wellness facilities available at each partner clinic with option for manual entries (e.g., General Physician, Diabetologist, Cardiologist, Dietician, Blood Lab, ECG, Physiotherapy, Gym).
+• Domainer Clinic Tagging & Facility Split: Tag a clinic against any Domainer. Admin/Manager explicitly assigns which facilities the Domainer will utilize from their parent clinic versus which remaining facilities will be provided by Domainfit. Tagging automatically activates Silent Partner Mode on the Domainer's portal.
+C. Client Lifecycle, Batch Scheduling & Auto-Overflow Management
+• Client Operations: Add new Domainer, assign Personal Coach, change/transfer Personal Coach (preserving complete clinical and attendance history), and change workout batch.
+• 35-Minute Batch Scheduler: Create and view all daily 35-minute workout slots, assigned Personal Coach, Fitness Level (1–10), and active enrollment count (e.g., 8/10).
+• Automatic Overflow Batch Creation: If more than 10 Domainers select the same time slot and same Fitness Level, the system automatically initializes a parallel overflow batch and prompts assignment of an additional available Personal Coach.
+• Cross-Sectional Directory Views: Dedicated filters to view: (1) All time batches with assigned trainers and allotted Domainers; (2) Clients referred from each specific clinic; and (3) Clinics represented within each Fitness Level (1–10).
+D. Follow-Up Calendar Templates & Automated Retention Alerts
+• Follow-Up Calendar & Customisable Templates: Assign each Domainer's follow-up schedule directly onto an interactive calendar with custom titles. Includes one-click default templates (e.g., Weekly FollowUp, Monthly Comprehensive Review) that auto-populate recurring dates onto the Domainer's sheet.
+• Pending Follow-Up Alert: Real-time dashboard alert flagging any Domainer with a due or overdue follow-up evaluation.
+• 2-Day Consecutive Absence Alert: Automated high-priority alert triggered immediately when any Domainer misses 2 consecutive scheduled Mon–Fri workout sessions, enabling proactive manager outreach to prevent discontinuation.
+E. Personal Coach Account Provisioning, 8-Level Career Ladder & Incentives
+• Account Creation: Create Personal Coach login accounts with username and password generation.
+• 8-Level Coach Progression & Base Pay:  Assign and promote coaches across 8 structured levels (Level 1 to Level 8) with basic salary specified in Rs., scaling with active Domainer load, retention metrics, and Domainer feedback ratings. Option to set the basic salary & position names against each level by admin( Pay scale revision/editing).
+• Task & Field Activity Incentives: Assign custom monetary incentives (in Rs.) to coaches for completing administrative tasks, timely follow-ups, or offline field activities. All earned incentives aggregate automatically into a monthly payout statement payable at the beginning of the next month.
+F. CRM Funnel Analytics, Retention Cohorts & Daily Habit Compliance
+• Full-Lifecycle Cohort Funnel: Visual and tabular tracking across: CRM Enquiry → Demo/Orientation → 1st Payment → 2nd Payment → 3rd Payment → 6-Month Retention → 1-Year Retention.
+• Granular Time Filters: Filter analytics by Day, Week, Month, or Custom Date Range where the custom filter's starting date is anchored strictly to the Domainer's Date of Demo.
+• Daily Habit Input Percentage: Real-time KPI gauge displaying: (Habit Inputs Submitted Today Till Now ÷ Total Habit Input Requests Sent Today) × 100.
+G. Fitcoin Redemption Desk
+• Valuation & Eligibility: 1 Fitcoin = Rs. 1. View accumulated Fitcoin balances for all Domainers, redeemable against their next monthly package subscription or Domainfit's own products.
+• One-Click Reset Ledger: When the Manager clicks 'Redeemed' against a Domainer's Fitcoin status, the system logs an immutable redemption audit record (amount, item/package, timestamp, manager ID) and immediately resets the Domainer's active Fitcoin balance to 0.
+3.2 Layer 2: Personal Coach Portal
+A. Professional Home Board & Incentive Motivation Dashboard
+• Coach Motivation Board: Dedicated professional dashboard on the coach's home screen displaying current Coach Level (1–8), active Domainer count, retention percentage, client feedback score, and live accrued incentives (in Rs.) assigned by the Manager for next month's payout.
+• Time-Horizon Action Queues: Automatically synchronized from assigned Domainers' follow-up sheets into three actionable views: (1) Today's Actions & Personal Follow-Ups; (2) Tomorrow's Actions (for advance preparation); and (3) Upcoming Custom Dates (calendar/date picker for any future date).
+B. Batch Roster & Session Attendance Logging
+• Assigned Batches View: Displays all assigned Mon–Fri 35-minute workout batches (with Fitness Level and IST/client time zone indicators) and Sunday meditation rosters.
+• Attendance & Auto-Fitcoin Credit: One-tap attendance logging after each session (5 workouts + 1 meditation per week). Marking 'Present' automatically credits +5 Fitcoins for Mon–Fri workouts and +10 Fitcoins for Sunday meditation.
+C. Domainer 360° Profile, Facility Split & Clinical Routing
+• Complete Profile Access: Selecting any Domainer from a batch opens their full evaluation history, follow-up sheet, medical/dietary profile, and consultation notes.
+• Facility Split Enforcement: Displays two clearly separated lists configured by Admin: (1) Facilities available at the Domainer's Parent Clinic (must be utilized first for doctor consultations and diagnostics) and (2) Remaining Facilities provided by Domainfit.
+D. Follow-Up , Level Escalation, Habit Assignment & Bonuses
+• Evaluation & Level Promotion: During scheduled weekly, monthly, or custom follow-ups, the coach records progress parameters and evaluate on promotion to higher level, enabling the Domainer to escalate across Fitness Levels 1–10 (triggering batch/level update notifications).
+• Habit Tracker Assignment (Max 5): Coach assigns up to 5 daily habits per Domainer (e.g., hydration, step count, sleep hygiene, sugar restriction, post-meal walk), which automatically feed the Domainer's daily WhatsApp check-in.
+• Challenge Bonus Fitcoins: Coach can award discretionary Fitcoins to Domainers upon winning fitness challenges or completing milestone tasks.
+E. Visual Red Alert System
+• Overdue Follow-Up Red Dot: Any Domainer with a pending or passed follow-up date displays a prominent red alert dot beside their name across all coach views.
+• 2-Day Consecutive Absence Red Alert: Triggers an immediate red alert banner on the coach's screen whenever an assigned Domainer misses 2 consecutive workout days, prompting immediate follow-up intervention.
+3.3 Layer 3: Domainer (Client) Portal
+A. Silent White-Label Partner Branding Engine
+• Clinic-Tagged Mode: If a partner clinic is tagged to the Domainer's profile, only the clinic's name and branding appear throughout the portal. All references to 'Domainfit' are completely hidden (Domainfit operates strictly as a silent, invisible partner).
+• Direct Client Mode: If no partner clinic is tagged, standard Domainfit branding is displayed.
+B. Automated WhatsApp Engine & Time Zone Synchronization
+• Time Zone Synchronization: Dedicated profile/evaluation field allowing international Domainers to select their local time zone, automatically synchronizing and displaying the coach's IST session timings in the Domainer's local time.
+• T-1 Hour Workout Reminder: Automated WhatsApp message dispatched 1 hour prior to every scheduled workout/meditation session so the Domainer can prepare.
+• WhatsApp Habit Check-In & Analytics: Daily WhatsApp prompt collecting feedback on the coach's assigned habits (maximum 5). The portal displays a weekly analytical breakdown alongside last week's report for direct week-over-week comparison.
+C. Monthly Attendance Calendar & Weekly Cadence
+• Structured Weekly Schedule: Visualizes Monday–Friday (35-minute workout), Saturday (Active Recovery / Rest), and Sunday (35-minute meditation).
+• Historical Month Comparison: Displays current monthly attendance percentage with a month selector dropdown to compare attendance performance against previous months.
+D. Clinical Evaluation, Serial Follow-Ups & Consultation Notes Folder
+• Initial Evaluation Format: Comprehensive digital intake capturing personal details, time zone, medical/surgical/medication history, baseline lifestyle & dietary habits, physical evaluation (vitals, anthropometry, joint mobility), and blood reports.
+• Serial Follow-Up Format: Side-by-side longitudinal follow-up sheet featuring an explicit 'Mark Improvement' option and detailed progress notes against every baseline column.
+• Consultation Notes Folder: Dedicated digital folder storing doctor and dietician consultation records tagged with Date and Provider Name, strictly ordered with the latest consultation appearing at the topmost position for immediate access.
+
+E. Fitness Level, Fitcoin Wallet & Manager Escalation
+• Upcoming Dates & Fitness Level: Displays upcoming scheduled workouts, meditation, and follow-up dates alongside the Domainer's current Fitness Level badge (Level 1–10).
+• Fitcoin Status: Displays real-time Fitcoin balance (1 Fitcoin = Rs. 1), session earning history, and redemption history.
+• Contact Manager (Complaint Desk): Direct complaint registration form routing service, coach, or technical feedback straight to the Admin/Manager portal.
+3.4 Layer 4: Restricted Clinical Research Portal (Dr. Ragesh S, MBBS, FSM)
+Exclusive Access Control: Dr. Ragesh S, MBBS, FSM
+• Hard-Coded Security Isolation: Accessible exclusively via the authenticated account of Dr. Ragesh S, MBBS, FSM. Completely hidden and inaccessible to all other Admins, Managers, Personal Coaches, and Domainers.
+• Longitudinal Baseline-to-Follow-Up Analytics: Automatically links every Domainer's Initial Evaluation (T0) with all sequential Follow-Up Evaluations (T1, T2, ... Tn) across time. Option to view and select any domainer and to view each domainer data same as in client profile.
+• Scientific Outcome & Publication Reporting: Generates detailed statistical summaries, cohort stratification (by age, sex, baseline metabolic profile, fitness level progression 1–10, attendance %, and habit compliance %), and paired delta analyses ready for peer-reviewed medical journal publication.
+
+4. Inter-Layer Data Linking & Database Schema Blueprint
+To prevent data fragmentation across the 3 operational layers and the Research Portal, developers must implement a normalized relational database with strict foreign-key links and real-time event triggers:
+Core Entity / Table
+Key Attributes
+Cross-Layer Linkage & Functional Trigger
+users_auth
+user_id, role (ADMIN, MANAGER, COACH, DOMAINER, RESEARCH_LEAD), username, password_hash, mfa_enabled
+Enforces RBAC; restricts RESEARCH_LEAD strictly to Dr. Ragesh S, MBBS, FSM.
+partner_clinics
+clinic_id, clinic_name, logo_url, theme_hex, available_facilities_json
+Supplies white-label UI assets to Layer 3 and facility checklists to Layer 1 & Layer 2.
+domainers
+domainer_id, user_id, clinic_id (nullable), assigned_coach_id, fitness_level (1–10), iana_timezone, demo_date, fitcoin_balance
+Links client to Coach, Batch, Clinic White-Labeling, and Demo-anchored retention cohorts.
+facility_split_map
+map_id, domainer_id, clinic_facilities_json, domainfit_facilities_json
+Configured by Admin; displayed on Coach's Domainer profile to govern clinical referrals.
+workout_batches
+batch_id, coach_id, session_type (WEEKDAY_WORKOUT / SUNDAY_MEDITATION), fitness_level, start_time_ist, max_capacity (10 or NULL)
+Enforces max 10 Domainers per weekday slot+level; auto-spawns overflow batch at 11th member.
+attendance_logs
+log_id, domainer_id, batch_id, session_date, status (PRESENT / ABSENT), fitcoins_credited
+Credits +5/+10 Fitcoins on PRESENT; triggers 2-Day Consecutive Absence Red Alert on 2x ABSENT.
+evaluation_records
+eval_id, domainer_id, eval_type (INITIAL / FOLLOWUP), scheduled_date, completed_date, clinical_json, improvement_notes, total_score
+Drives Coach Today/Tomorrow/Future queues, Red Dot overdue alerts, Level 1–10 promotion, and Research Portal deltas.
+habit_assignments & logs
+habit_id, domainer_id, coach_id, habit_title (max 5), log_date, completed_bool
+Triggers daily WhatsApp check-ins, weekly Domainer comparison charts, and Admin daily habit % widget.
+consultation_notes
+note_id, domainer_id, consult_date, provider_name, provider_type (CLINIC / DOMAINFIT), summary_text, file_url
+Rendered in Domainer's Consultation Folder strictly sorted by consult_date DESC (latest on top).
+fitcoin_ledger
+txn_id, domainer_id, txn_type (WORKOUT, MEDITATION, BONUS, REDEEM), amount, reference_note, approved_by_manager_id, created_at
+Append-only ledger (1 Fitcoin = Rs. 1); Manager 'Redeemed' action writes full debit and sets balance = 0.
+coach_levels_incentives
+coach_id, coach_level (1–8), base_salary_inr, incentive_id, task_title, incentive_inr, payout_month, status
+Powers Coach Home Motivation Board and monthly payroll/incentive disbursement at start of next month.
+daily_telecall_reports
+report_id, report_date, manager_id, enquiries_count, calls_done, discussed_count, demo_booked, demo_attended
+Submitted daily at 07:00 PM IST by Manager; feeds Layer 1 CRM funnel analytics.
+
+5. Automated Background Workers & Technical Specifications
+• WhatsApp Business API Integration (Two-Way): Automated webhook engine handling outbound T-1 hour workout reminders (adjusted per Domainer's time zone), outbound daily habit prompts, and inbound Domainer habit replies.
+• Cron Job 1 — Multi-Timezone Workout Reminder (Every 15 Minutes): Scans upcoming sessions across all active Domainers, converts IST batch times to each Domainer's stored IANA time zone, and dispatches WhatsApp reminders exactly 60 minutes prior to start.
+• Cron Job 2 — Daily 07:00 PM IST Telecalling Prompt: Notifies Operations Managers at 07:00 PM IST daily if the daily telecalling & orientation report has not yet been submitted.
+• Cron Job 3 — Nightly Absence & Overdue Follow-Up Scanner (11:59 PM IST): Evaluates Mon–Fri attendance logs to flag 2 consecutive weekday absences and scans scheduled follow-up dates to activate Red Dot alerts across both Admin/Manager and Personal Coach portals.
+• Data Security & Audit Logging: All clinical records, blood reports, and consultation notes must be encrypted at rest and in transit (TLS 1.3 / AES-256) in compliance with India's Digital Personal Data Protection (DPDP) Act, with full immutable audit logs for coach reassignments, batch changes, level promotions, and Fitcoin redemptions.
+
