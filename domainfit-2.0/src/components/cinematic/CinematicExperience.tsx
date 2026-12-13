@@ -27,18 +27,14 @@ function CinematicChapter({ ch }: { ch: ChapterConfig }) {
           <div className="h-full w-full bg-gradient-to-br from-[#650D1D] to-[#171717]" />
         )}
 
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-full max-w-xl bg-gradient-to-r from-white/55 via-white/25 to-transparent" />
+
         <motion.div
           style={{ opacity: textOpacity, y: textY }}
           className="absolute inset-0 flex items-center px-6 md:px-16"
         >
-          <div
-            className="max-w-xl text-[#171717]"
-            style={{
-              WebkitTextStroke: '0.5px rgba(255, 255, 255, 0.7)',
-              textShadow: '0 1px 8px rgba(255, 255, 255, 0.55)',
-            }}
-          >
-            <h2 className="text-3xl font-semibold tracking-tight leading-tight md:text-5xl">
+          <div className="max-w-xl text-[#171717]">
+            <h2 className="font-['Instrument_Serif',serif] text-4xl font-normal tracking-tight leading-[1.08] md:text-6xl">
               {ch.lines.map((line, i) => (
                 <span key={i} className="block">
                   {line}
