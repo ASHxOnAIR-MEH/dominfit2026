@@ -1,5 +1,5 @@
-import { useRef } from 'react'
-import { motion, useScroll, useTransform } from 'motion/react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { chapters, sceneManifest, type ChapterConfig } from '../../content/chapters'
 import { FrameCanvas } from './FrameCanvas'
@@ -72,8 +72,78 @@ function CinematicChapter({ ch }: { ch: ChapterConfig }) {
 }
 
 export function CinematicExperience() {
+  const [progress, setProgress] = useState(0)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    const s1 = sceneManifest['1']?.urls ?? []
+    const s2 = (sceneManifest['2']?.urls ?? []).slice(0, 24)
+    const posters = Object.values(sceneManifest)
+      .map((s) => s.urls?.[0])
+      .filter(Boolean)
+    const urls = Array.from(new Set([...s1, ...s2, ...posters]))
+
+    if (!urls.length) {
+      setProgress(100)
+      setReady(true)
+      return
+    }
+
+    let loaded = 0
+    let done = false
+    const finish = () => {
+      if (done) return
+      done = true
+      setProgress(100)
+      setTimeout(() => setReady(true), 250)
+    }
+
+    const timer = window.setTimeout(finish, 6000)
+
+    urls.forEach((src) => {
+      const img = new Image()
+      img.decoding = 'async'
+      const onDone = () => {
+        loaded += 1
+        const pct = Math.min(100, Math.round((loaded / urls.length) * 100))
+        setProgress(pct)
+        if (loaded >= urls.length) {
+          window.clearTimeout(timer)
+          finish()
+        }
+      }
+      img.onload = onDone
+      img.onerror = onDone
+      img.src = src
+    })
+
+    return () => window.clearTimeout(timer)
+  }, [])
+
   return (
     <div className="w-full">
+      <AnimatePresence>
+        {!ready && (
+          <motion.div
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: 'easeOut' }}
+            className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-[#FFFFFF] px-6 text-[#171717]"
+          >
+            <span className="text-3xl font-bold tracking-tight text-[#800020]">domainfit</span>
+            <p className="mt-2 text-xs font-medium uppercase tracking-widest text-[#626262]">
+              Loading cinematic experience · {progress}%
+            </p>
+            <div className="mt-5 h-1.5 w-56 overflow-hidden rounded-full bg-[#E8E1E3]">
+              <div
+                className="h-full rounded-full bg-[#800020] transition-[width] duration-150"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {chapters.map((ch) => (
         <CinematicChapter key={ch.n} ch={ch} />
       ))}
