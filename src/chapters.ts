@@ -51,7 +51,7 @@ export interface Chapter {
   anchor?: { id: string; at: number }
 }
 
-const std = (a: number, b: number): Curve => [[0, 0], [Math.min(a, 0.04), 0], [Math.max(b, 0.94), 1], [1, 1]]
+const std = (a: number, b: number): Curve => [[0, 0], [a, 0], [b, 1], [1, 1]]
 const EN: [number, number] = [0.02, 0.18]
 const SUB: [number, number] = [0.08, 0.18]
 const EX: [number, number] = [0.65, 0.85]
@@ -180,7 +180,7 @@ export const chapters: Chapter[] = [
   {
     id: 'follow-ups',
     n: 8,
-    folder: 8,
+    folder: 9,
     title: ['Regular follow-ups', 'and feedback'],
     copy: 'When your week changes, you and your coach can adjust the plan.',
     len: 580,
@@ -197,7 +197,7 @@ export const chapters: Chapter[] = [
   {
     id: 'healthy',
     n: 9,
-    folder: 9,
+    folder: 8,
     title: ['Healthy', 'and happy'],
     copy: 'Feel more confident in your everyday routine.',
     len: 560,

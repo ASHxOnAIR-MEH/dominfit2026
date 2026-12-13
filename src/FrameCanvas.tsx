@@ -15,6 +15,11 @@ export function mapCurve(p: number, curve: Curve) {
   return curve[curve.length - 1][1]
 }
 
+function hexToRgba(hex: string, alpha: number) {
+  const n = parseInt(hex.replace('#', ''), 16)
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+}
+
 interface Props {
   urls: string[]
   width: number
@@ -61,17 +66,79 @@ export function FrameCanvas({ urls, width, height, fit, progress, curve, section
       const ih = img.naturalHeight || height
       const portrait = cw / ch < 1.05
 
-      // Full-bleed cover scaling + subtle scroll-driven cinematic push-in (1.0 -> 1.06)
-      const zoom = 1 + mapCurve(lastP, curve) * 0.06
-      const s = Math.max(cw / iw, ch / ih) * zoom
+      // Never exceed 96% of stage height so heads, plants, and calendar rings always have top headroom
+      const maxHScale = (ch * 0.96) / ih
+      const s = portrait
+        ? Math.min(maxHScale, (cw / iw) * fit.portraitZoom)
+        : Math.min(cw / iw, maxHScale)
+
       const dw = Math.round(iw * s)
       const dh = Math.round(ih * s)
-      const dx = Math.round((cw - dw) * (portrait ? fit.portraitX : 0.5))
-      const dy = Math.round((ch - dh) * 0.5)
+      const dx = Math.round((cw - dw) * (portrait ? fit.portraitX : fit.wideX))
+      const dy = portrait ? Math.round((ch - dh) * fit.portraitY) : ch - dh
+
+      const splitPx = Math.max(0, Math.min(ch, Math.round(dy + dh * fit.splitY)))
+
+      // Fill stage wall (above floor line) and floor (below floor line)
+      ctx.fillStyle = fit.topBg
+      ctx.fillRect(0, 0, cw, splitPx)
+      ctx.fillStyle = fit.botBg
+      ctx.fillRect(0, splitPx, cw, ch - splitPx)
 
       ctx.drawImage(img, dx, dy, dw, dh)
-      lastDrawn = img
-      drewOnce = true
+
+      // Feather top edge into wall ivory if headroom sits above image
+      if (dy > 2) {
+        const fh = Math.max(8, Math.round(dh * (fit.featherTop ?? 0.05)))
+        const g = ctx.createLinearGradient(0, dy, 0, dy + fh)
+        g.addColorStop(0, fit.topBg)
+        g.addColorStop(1, hexToRgba(fit.topBg, 0))
+        ctx.fillStyle = g
+        ctx.fillRect(Math.max(0, dx - 1), dy - 1, Math.min(cw, dw + 2), fh + 2)
+      }
+
+      // Feather bottom edge into floor ivory if space sits below image (portrait)
+      if (dy + dh < ch - 2) {
+        const fh = Math.max(8, Math.round(dh * 0.06))
+        const g = ctx.createLinearGradient(0, dy + dh - fh, 0, dy + dh)
+        g.addColorStop(0, hexToRgba(fit.botBg, 0))
+        g.addColorStop(1, fit.botBg)
+        ctx.fillStyle = g
+        ctx.fillRect(Math.max(0, dx - 1), dy + dh - fh, Math.min(cw, dw + 2), fh + 2)
+      }
+
+      // Feather left edge in wall/floor bands when stage is wider than the 16:9 frame
+      if (dx > 2) {
+        const fw = Math.max(16, Math.round(dw * 0.08))
+        const gTop = ctx.createLinearGradient(dx, 0, dx + fw, 0)
+        gTop.addColorStop(0, fit.topBg)
+        gTop.addColorStop(1, hexToRgba(fit.topBg, 0))
+        ctx.fillStyle = gTop
+        ctx.fillRect(dx - 1, 0, fw + 2, splitPx)
+
+        const gBot = ctx.createLinearGradient(dx, 0, dx + fw, 0)
+        gBot.addColorStop(0, fit.botBg)
+        gBot.addColorStop(1, hexToRgba(fit.botBg, 0))
+        ctx.fillStyle = gBot
+        ctx.fillRect(dx - 1, splitPx, fw + 2, ch - splitPx)
+      }
+
+      // Feather right edge if wideX < 1 leaves right margin
+      if (dx + dw < cw - 2) {
+        const fw = Math.max(16, Math.round(dw * 0.06))
+        const rx = dx + dw - fw
+        const gTop = ctx.createLinearGradient(rx, 0, dx + dw, 0)
+        gTop.addColorStop(0, hexToRgba(fit.topBg, 0))
+        gTop.addColorStop(1, fit.topBg)
+        ctx.fillStyle = gTop
+        ctx.fillRect(rx, 0, fw + 2, splitPx)
+
+        const gBot = ctx.createLinearGradient(rx, 0, dx + dw, 0)
+        gBot.addColorStop(0, hexToRgba(fit.botBg, 0))
+        gBot.addColorStop(1, fit.botBg)
+        ctx.fillStyle = gBot
+        ctx.fillRect(rx, splitPx, fw + 2, ch - splitPx)
+      }
     }
 
     const draw = () => {
