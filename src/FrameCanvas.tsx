@@ -61,9 +61,9 @@ export function FrameCanvas({ urls, width, height, fit, progress, curve, section
       const ih = img.naturalHeight || height
       const portrait = cw / ch < 1.05
 
-      // Full-bleed cover scaling so photorealistic videos fill the entire stage cleanly
-      // without any two-tone background bands or gradient edge overlays.
-      const s = Math.max(cw / iw, ch / ih)
+      // Full-bleed cover scaling + subtle scroll-driven cinematic push-in (1.0 -> 1.06)
+      const zoom = 1 + mapCurve(lastP, curve) * 0.06
+      const s = Math.max(cw / iw, ch / ih) * zoom
       const dw = Math.round(iw * s)
       const dh = Math.round(ih * s)
       const dx = Math.round((cw - dw) * (portrait ? fit.portraitX : 0.5))
