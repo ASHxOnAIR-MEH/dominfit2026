@@ -31,7 +31,13 @@ function CinematicChapter({ ch }: { ch: ChapterConfig }) {
           style={{ opacity: textOpacity, y: textY }}
           className="absolute inset-0 flex items-center px-6 md:px-16"
         >
-          <div className="max-w-xl text-[#171717]">
+          <div
+            className="max-w-xl text-[#171717]"
+            style={{
+              WebkitTextStroke: '0.5px rgba(255, 255, 255, 0.7)',
+              textShadow: '0 1px 8px rgba(255, 255, 255, 0.55)',
+            }}
+          >
             <h2 className="text-3xl font-semibold tracking-tight leading-tight md:text-5xl">
               {ch.lines.map((line, i) => (
                 <span key={i} className="block">
