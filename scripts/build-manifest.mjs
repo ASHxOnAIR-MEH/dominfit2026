@@ -47,6 +47,29 @@ for (const d of dirs) {
   out[n] = { dir: d.name, width, height, count: files.length, urls: files.map((f) => `/${prefix}/${encodeURIComponent(f)}`) }
 }
 
+// Prefer continuous stickman v2 sequences when present (keeps public/Video 1–10 untouched as backup)
+const stickmanV2Root = join(publicRoot, 'stickman-v2')
+if (existsSync(stickmanV2Root)) {
+  const v2Dirs = readdirSync(stickmanV2Root, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && /^scene-\d+$/i.test(d.name))
+    .sort((a, b) => num(a.name) - num(b.name))
+  for (const d of v2Dirs) {
+    const n = num(d.name)
+    const files = readdirSync(join(stickmanV2Root, d.name))
+      .filter((f) => /\.jpe?g$/i.test(f))
+      .sort((a, b) => num(a) - num(b) || a.localeCompare(b))
+    if (!files.length) continue
+    const { width, height } = jpegSize(join(stickmanV2Root, d.name, files[0]))
+    out[n] = {
+      dir: `stickman-v2/${d.name}`,
+      width,
+      height,
+      count: files.length,
+      urls: files.map((f) => `/stickman-v2/${d.name}/${encodeURIComponent(f)}`),
+    }
+  }
+}
+
 mkdirSync(join(root, 'src', 'generated'), { recursive: true })
 writeFileSync(join(root, 'src', 'generated', 'frames.json'), JSON.stringify(out))
 console.log(Object.entries(out).map(([k, v]) => `video ${k}: ${v.count} frames ${v.width}x${v.height}`).join('\n'))
