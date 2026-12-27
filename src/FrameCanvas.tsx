@@ -30,6 +30,7 @@ interface Props {
   sectionRef: React.RefObject<HTMLElement | null>
   priority?: boolean
   label: string
+  drawnFrac?: MotionValue<number>
 }
 
 /**
@@ -39,7 +40,7 @@ interface Props {
  *   guaranteeing the top and bottom of every illustration are never cut off on wide laptop monitors.
  * - Seamlessly fills surrounding wall/floor ivory tones with two-band edge feathering.
  */
-export function FrameCanvas({ urls, width, height, fit, progress, curve, sectionRef, priority, label }: Props) {
+export function FrameCanvas({ urls, width, height, fit, progress, curve, sectionRef, priority, label, drawnFrac }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -51,10 +52,13 @@ export function FrameCanvas({ urls, width, height, fit, progress, curve, section
     let raf = 0
     let active = false
     let target = 0
+    let current = 0
+    let lastStepAt = 0
     let lastP = progress.get()
     let dir = 1
     let lastDrawn: HTMLImageElement | undefined
     let drewOnce = false
+    const FRAME_STEP_MS = 26 // ~38 fps cap for smooth frame-by-frame motion across 60Hz and 120Hz+ displays
 
     const indexFor = (p: number) => Math.round(mapCurve(p, curve) * (urls.length - 1))
 
@@ -141,15 +145,66 @@ export function FrameCanvas({ urls, width, height, fit, progress, curve, section
       }
     }
 
-    const draw = () => {
+    const draw = (now = performance.now()) => {
       raf = 0
-      const img = seq.get(target) ?? seq.nearest(target, 16)
-      if (img && img !== lastDrawn) {
+      const emit = (idx: number) => {
+        if (drawnFrac && urls.length > 1) drawnFrac.set(idx / (urls.length - 1))
+      }
+      if (!drewOnce) {
+        const img = seq.get(target) ?? seq.nearest(target, 24)
+        if (img) {
+          paint(img)
+          lastDrawn = img
+          current = seq.indexOf(img) >= 0 ? seq.indexOf(img) : target
+          canvas.dataset.drawn = String(current)
+          emit(current)
+          drewOnce = true
+          canvas.dataset.ready = '1'
+          if (current !== target) schedule()
+        }
+        return
+      }
+
+      const diff = target - current
+      if (diff === 0) return
+
+      // Pace frame advances on a consistent ~31 fps cadence across all refresh rates
+      if (now - lastStepAt < FRAME_STEP_MS) {
+        schedule()
+        return
+      }
+
+      const abs = Math.abs(diff)
+      // Strictly 1 frame at a time during normal scrolling; smooth catch-up on large jumps so text & art stay synced
+      const mag = abs > 44 ? 6 : abs > 16 ? 3 : 1
+      const step = diff > 0 ? mag : -mag
+      const next = diff > 0 ? Math.min(target, current + step) : Math.max(target, current + step)
+
+      const img = seq.get(next)
+      if (img) {
         paint(img)
         lastDrawn = img
-        canvas.dataset.drawn = String(seq.indexOf(img))
-        if (!drewOnce) { drewOnce = true; canvas.dataset.ready = '1' }
+        current = next
+        lastStepAt = now
+        canvas.dataset.drawn = String(current)
+        emit(current)
+      } else {
+        // Never stall on an uncached intermediate frame: jump toward the nearest decoded frame closer to `target`
+        const fallback = seq.nearest(target, 32) ?? seq.nearest(next, 16)
+        if (fallback && fallback !== lastDrawn) {
+          const fi = seq.indexOf(fallback)
+          if ((diff > 0 && fi > current && fi <= target) || (diff < 0 && fi < current && fi >= target)) {
+            paint(fallback)
+            lastDrawn = fallback
+            current = fi
+            lastStepAt = now
+            canvas.dataset.drawn = String(current)
+            emit(current)
+          }
+        }
       }
+
+      if (current !== target) schedule()
     }
     const schedule = () => { if (!raf) raf = requestAnimationFrame(draw) }
     seq.onFrame = schedule
@@ -211,7 +266,9 @@ export function FrameCanvas({ urls, width, height, fit, progress, curve, section
       if (raf) cancelAnimationFrame(raf)
       seq.release()
     }
-  }, [urls, width, height, fit, progress, curve, sectionRef])
+  }, [urls, width, height, fit, progress, curve, sectionRef, drawnFrac])
+
+  const posterIdx = Math.max(0, Math.min(urls.length - 1, Math.round(mapCurve(0, curve) * (urls.length - 1))))
 
   return (
     <div
@@ -223,11 +280,11 @@ export function FrameCanvas({ urls, width, height, fit, progress, curve, section
     >
       <img
         className="frame__poster"
-        src={urls[0]}
+        src={urls[posterIdx]}
         alt={label}
         width={width}
         height={height}
-        loading={priority ? 'eager' : 'lazy'}
+        loading="eager"
         decoding="async"
         {...(priority ? { fetchPriority: 'high' as const } : {})}
       />

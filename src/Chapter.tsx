@@ -142,12 +142,13 @@ function Roles({ show }: { show: boolean }) {
   )
 }
 
-function Copy({ c, p, mobile, onBook }: { c: Chapter; p: MotionValue<number>; mobile: boolean; onBook: () => void }) {
+function Copy({ c, p, drawnFrac, mobile, onBook }: { c: Chapter; p: MotionValue<number>; drawnFrac: MotionValue<number>; mobile: boolean; onBook: () => void }) {
   const ease = c.ease === 'gentle' ? gentleOut : softOut
+  const gate = useTransform(drawnFrac, (f) => (c.minShowFrac && f < c.minShowFrac ? 0 : 1))
   const off: Offsets = {
-    enterY: mobile ? 24 : 48,
-    subY: mobile ? 18 : 34,
-    exitY: mobile ? 24 : 36,
+    enterY: mobile ? 18 : 48,
+    subY: mobile ? 14 : 34,
+    exitY: mobile ? 18 : 36,
   }
   const [ex0, ex1] = c.exit
   const heroY = useTransform(p, [ex0, ex1], [0, -off.exitY], { ease: softIn, clamp: true })
@@ -163,7 +164,7 @@ function Copy({ c, p, mobile, onBook }: { c: Chapter; p: MotionValue<number>; mo
           </h2>
           <div className="support">
             <p>{c.copy}</p>
-            {c.cta && <button type="button" className="btn" onClick={onBook}>Book free orientation</button>}
+            {c.cta && <button type="button" className="btn" onClick={onBook}>Book 15 min free Orientation</button>}
           </div>
         </motion.div>
       </div>
@@ -171,7 +172,7 @@ function Copy({ c, p, mobile, onBook }: { c: Chapter; p: MotionValue<number>; mo
   }
 
   return (
-    <div className="copy">
+    <motion.div className="copy" style={{ opacity: gate }}>
       <h2 className="headline" aria-label={c.title.join(' ')}>
         {c.title.map((t, i) => (
           <Line key={t} text={t} p={p} enter={c.enter} exit={c.exit} off={off} i={i} ease={ease} />
@@ -181,7 +182,7 @@ function Copy({ c, p, mobile, onBook }: { c: Chapter; p: MotionValue<number>; mo
         <p>{c.copy}</p>
         {c.n === 10 && <Roles show />}
       </SubBlock>
-    </div>
+    </motion.div>
   )
 }
 
@@ -232,7 +233,7 @@ export function StillChapter({ c, onBook }: { c: Chapter; onBook: () => void }) 
         </h2>
         <div className="support">
           <p>{c.copy}</p>
-          {c.cta && <button type="button" className="btn" onClick={onBook}>Book free orientation</button>}
+          {c.cta && <button type="button" className="btn" onClick={onBook}>Book 15 min free Orientation</button>}
           {c.n === 10 && <Roles show />}
         </div>
       </div>
@@ -249,6 +250,7 @@ function MotionChapter({ c, onBook }: { c: Chapter; onBook: () => void }) {
   const ref = useRef<HTMLElement>(null)
   const mobile = useMedia('(max-width: 820px)')
   const progress = useChapterProgress(ref)
+  const drawnFrac = useMotionValue(c.curve[0]?.[1] ?? 0)
   const set = frameSets[c.folder]
   const { fit } = c
 
@@ -277,10 +279,11 @@ function MotionChapter({ c, onBook }: { c: Chapter; onBook: () => void }) {
             sectionRef={ref}
             priority={c.n === 1}
             label={`${c.title.join(' ')} illustration`}
+            drawnFrac={drawnFrac}
           />
         </div>
         <Scrim c={c} p={progress} />
-        <Copy c={c} p={progress} mobile={mobile} onBook={onBook} />
+        <Copy c={c} p={progress} drawnFrac={drawnFrac} mobile={mobile} onBook={onBook} />
       </div>
     </section>
   )

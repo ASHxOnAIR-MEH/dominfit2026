@@ -79,7 +79,7 @@ export function BookingModal({ open, onClose }: Props) {
           >
             <div className="modal__head">
               <div>
-                <h2 id="modal-title" className="modal__title">Book free orientation</h2>
+                <h2 id="modal-title" className="modal__title">Book 15 min free Orientation</h2>
                 <p id="modal-desc" className="modal__sub">
                   Share your details to open a ready-to-send WhatsApp message to {WHATSAPP_DISPLAY}.
                 </p>
