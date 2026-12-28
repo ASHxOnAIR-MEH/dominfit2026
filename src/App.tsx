@@ -2,18 +2,24 @@ import { useCallback, useState } from 'react'
 import { MotionConfig, motion } from 'motion/react'
 import { LOGO_SRC } from './config'
 import { BookingModal } from './BookingModal'
-import { chapters, frameSets } from './chapters'
-import { ChapterView } from './Chapter'
+import { frameSets } from './chapters'
+import { CinematicExperience } from './Chapter'
 
-/** Signature rounded-triangle "o" glyph matching the supplied Domain Fit reference logo. */
+/** Signature 3-segment rounded-triangle "o" glyph matching the updated domainfit logo. */
 function TriangleOGlyph() {
   return (
     <svg className="brand-o" viewBox="0 0 100 100" fill="none" aria-hidden="true">
       <path
         fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M50 8C66 8 79 26 88 46C95 62 97 75 89 84C80 93 65 94 50 94C35 94 20 93 11 84C3 75 5 62 12 46C21 26 34 8 50 8ZM50 31C42 31 35 41 29.5 52C25 61 24 67.5 28.5 72C33 76.5 41.5 77 50 77C58.5 77 67 76.5 71.5 72C76 67.5 75 61 70.5 52C65 41 58 31 50 31Z"
+        d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"
+      />
+      <path
+        fill="currentColor"
+        d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"
+      />
+      <path
+        fill="currentColor"
+        d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"
       />
     </svg>
   )
@@ -64,7 +70,7 @@ export default function App() {
       <Header onBook={openBooking} />
       <main id="main">
         <span id="top" />
-        {chapters.map((c) => <ChapterView key={c.id} c={c} staticMode={staticMode} onBook={openBooking} />)}
+        <CinematicExperience staticMode={staticMode} onBook={openBooking} />
         <section id="orientation" className="closing" aria-labelledby="closing-h">
           <div className="closing__copy">
             <p className="closing__eyebrow">Free Online Session</p>
@@ -83,8 +89,7 @@ export default function App() {
               alt="Online 15-minute orientation session with a friendly counsellor on a laptop"
               width={1920}
               height={1080}
-              loading="lazy"
-              decoding="async"
+              loading="eager"
             />
           </div>
         </section>

@@ -3,7 +3,7 @@ import { cubicBezier, motion, useMotionValue, useTransform } from 'motion/react'
 import type { MotionValue } from 'motion/react'
 import { CLINICAL_ROLES } from './content/clinicalRoles'
 import { FrameCanvas } from './FrameCanvas'
-import { frameSets, type Chapter } from './chapters'
+import { buildContinuousReel, chapters, CHAPTER_SVH_DESKTOP, CHAPTER_SVH_MOBILE, frameSets, type Chapter } from './chapters'
 
 const softOut = cubicBezier(0.25, 0.46, 0.45, 0.94)
 const gentleOut = cubicBezier(0.25, 0.1, 0.25, 1)
@@ -23,10 +23,9 @@ function useMedia(q: string) {
 }
 
 /**
- * Live sticky-stage scroll progress (0..1) measured directly from `getBoundingClientRect()`.
- * Immune to stale cached offsets, mid-page reloads, font swaps, or OS reduced-motion flags.
+ * Live sticky-stage scroll progress (0..1) across the entire 10-chapter continuous runway.
  */
-function useChapterProgress(ref: React.RefObject<HTMLElement | null>) {
+function useTimelineProgress(ref: React.RefObject<HTMLElement | null>) {
   const progress = useMotionValue(0)
   useEffect(() => {
     const el = ref.current
@@ -82,7 +81,7 @@ function Line({
 }) {
   const span = enter[1] - enter[0]
   const s = enter[0] + i * span * 0.2
-  const e = i === 0 ? enter[0] + span * 0.85 : Math.max(s + 0.001, enter[1])
+  const e = i === 0 ? enter[0] + span * 0.85 : Math.max(s + 0.0005, enter[1])
   const [ex0, ex1] = exit
   const y = useTransform(p, [s, e, ex0, ex1], [off.enterY, 0, 0, -off.exitY], {
     ease: [ease, linear, softIn],
@@ -142,23 +141,39 @@ function Roles({ show }: { show: boolean }) {
   )
 }
 
-function Copy({ c, p, drawnFrac, mobile, onBook }: { c: Chapter; p: MotionValue<number>; drawnFrac: MotionValue<number>; mobile: boolean; onBook: () => void }) {
+function ChapterOverlay({ c, p, mobile, onBook }: { c: Chapter; p: MotionValue<number>; mobile: boolean; onBook: () => void }) {
   const ease = c.ease === 'gentle' ? gentleOut : softOut
-  const gate = useTransform(drawnFrac, (f) => (c.minShowFrac && f < c.minShowFrac ? 0 : 1))
   const off: Offsets = {
-    enterY: mobile ? 18 : 48,
-    subY: mobile ? 14 : 34,
-    exitY: mobile ? 18 : 36,
+    enterY: mobile ? 18 : 44,
+    subY: mobile ? 14 : 30,
+    exitY: mobile ? 18 : 34,
   }
+
+  const scrimOpacity = useTransform(
+    p,
+    c.hero ? [0, c.exit[0], c.exit[1]] : [c.enter[0], c.enter[1], c.exit[0], c.exit[1]],
+    c.hero ? [1, 1, 0] : [0, 1, 1, 0],
+    { clamp: true },
+  )
+
+  const pe = useTransform(p, (v) =>
+    c.hero
+      ? (v <= c.exit[1] ? 'auto' : 'none')
+      : (v >= c.enter[0] && v <= c.exit[1] ? 'auto' : 'none'),
+  )
+
   const [ex0, ex1] = c.exit
   const heroY = useTransform(p, [ex0, ex1], [0, -off.exitY], { ease: softIn, clamp: true })
   const heroO = useTransform(p, [ex0, ex1], [1, 0], { ease: softIn, clamp: true })
-  const heroPE = useTransform(p, (v) => (v > ex1 ? 'none' : 'auto'))
 
-  if (c.hero) {
-    return (
-      <div className="copy">
-        <motion.div style={{ y: heroY, opacity: heroO, pointerEvents: heroPE }}>
+  return (
+    <div
+      className={`overlay pos-${c.textPos} chapter-${c.id}`}
+      style={{ ['--top-bg' as string]: c.fit.topBg }}
+    >
+      {c.scrim && <motion.div className="scrim" aria-hidden="true" style={{ opacity: scrimOpacity }} />}
+      {c.hero ? (
+        <motion.div className="copy" style={{ y: heroY, opacity: heroO, pointerEvents: pe }}>
           <h2 className="headline" aria-label={c.title.join(' ')}>
             {c.title.map((t) => <span className="line-static" key={t}>{t}</span>)}
           </h2>
@@ -167,34 +182,21 @@ function Copy({ c, p, drawnFrac, mobile, onBook }: { c: Chapter; p: MotionValue<
             {c.cta && <button type="button" className="btn" onClick={onBook}>Book 15 min free Orientation</button>}
           </div>
         </motion.div>
-      </div>
-    )
-  }
-
-  return (
-    <motion.div className="copy" style={{ opacity: gate }}>
-      <h2 className="headline" aria-label={c.title.join(' ')}>
-        {c.title.map((t, i) => (
-          <Line key={t} text={t} p={p} enter={c.enter} exit={c.exit} off={off} i={i} ease={ease} />
-        ))}
-      </h2>
-      <SubBlock p={p} sub={c.sub} exit={c.exit} off={off} ease={ease}>
-        <p>{c.copy}</p>
-        {c.n === 10 && <Roles show />}
-      </SubBlock>
-    </motion.div>
+      ) : (
+        <motion.div className="copy" style={{ pointerEvents: pe }}>
+          <h2 className="headline" aria-label={c.title.join(' ')}>
+            {c.title.map((t, i) => (
+              <Line key={t} text={t} p={p} enter={c.enter} exit={c.exit} off={off} i={i} ease={ease} />
+            ))}
+          </h2>
+          <SubBlock p={p} sub={c.sub} exit={c.exit} off={off} ease={ease}>
+            <p>{c.copy}</p>
+            {c.n === 10 && <Roles show />}
+          </SubBlock>
+        </motion.div>
+      )}
+    </div>
   )
-}
-
-function Scrim({ c, p }: { c: Chapter; p: MotionValue<number> }) {
-  const opacity = useTransform(
-    p,
-    c.hero ? [0, c.exit[0], c.exit[1]] : [c.enter[0], c.enter[1], c.exit[0], c.exit[1]],
-    c.hero ? [1, 1, 0] : [0, 1, 1, 0],
-    { clamp: true },
-  )
-  if (!c.scrim) return null
-  return <motion.div className="scrim" aria-hidden="true" style={{ opacity }} />
 }
 
 export function StillChapter({ c, onBook }: { c: Chapter; onBook: () => void }) {
@@ -204,7 +206,7 @@ export function StillChapter({ c, onBook }: { c: Chapter; onBook: () => void }) 
   return (
     <section
       className={`chapter-still pos-${c.textPos}`}
-      id={c.anchor?.id}
+      id={c.anchor?.id ?? c.id}
       aria-labelledby={`h-${c.id}`}
       style={{
         ['--top-bg' as string]: fit.topBg,
@@ -241,50 +243,68 @@ export function StillChapter({ c, onBook }: { c: Chapter; onBook: () => void }) 
   )
 }
 
-export function ChapterView({ c, staticMode, onBook }: { c: Chapter; staticMode?: boolean; onBook: () => void }) {
-  if (staticMode) return <StillChapter c={c} onBook={onBook} />
-  return <MotionChapter c={c} onBook={onBook} />
+export function CinematicExperience({ staticMode, onBook }: { staticMode?: boolean; onBook: () => void }) {
+  if (staticMode) {
+    return (
+      <>
+        {chapters.map((c) => <StillChapter key={c.id} c={c} onBook={onBook} />)}
+      </>
+    )
+  }
+  return <ContinuousStage onBook={onBook} />
 }
 
-function MotionChapter({ c, onBook }: { c: Chapter; onBook: () => void }) {
-  const ref = useRef<HTMLElement>(null)
+function ContinuousStage({ onBook }: { onBook: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
   const mobile = useMedia('(max-width: 820px)')
-  const progress = useChapterProgress(ref)
-  const drawnFrac = useMotionValue(c.curve[0]?.[1] ?? 0)
-  const set = frameSets[c.folder]
-  const { fit } = c
+  const progress = useTimelineProgress(ref)
+  const [reel] = useState(() => buildContinuousReel())
+  const sliceSvh = mobile ? CHAPTER_SVH_MOBILE : CHAPTER_SVH_DESKTOP
 
   return (
-    <section
+    <div
       ref={ref}
-      className="chapter"
-      id={c.id}
+      className="experience"
       style={{
-        ['--len' as string]: c.len,
-        ['--top-bg' as string]: fit.topBg,
-        ['--bot-bg' as string]: fit.botBg,
-        background: fit.topBg,
+        ['--slice' as string]: sliceSvh,
+        ['--chapters' as string]: chapters.length,
+        ['--top-bg' as string]: reel.waypoints[0]?.fit.topBg ?? '#fbf1e7',
+        ['--bot-bg' as string]: reel.waypoints[0]?.fit.botBg ?? '#f3e3ca',
       }}
     >
-      {c.anchor && <span id={c.anchor.id} className="anchor" style={{ top: `${c.anchor.at * 100}%` }} />}
-      <div className={`stage pos-${c.textPos}`}>
+      {/* Equal-length navigation & scroll markers (zero visual page-breakers) */}
+      <div className="slices" aria-hidden="true">
+        {chapters.map((c) => (
+          <div key={c.id} id={c.id} className="chapter-slice" />
+        ))}
+      </div>
+      {chapters.map((c) =>
+        c.anchor ? (
+          <span
+            key={c.anchor.id}
+            id={c.anchor.id}
+            className="anchor"
+            style={{ top: `calc((100% - var(--stageH)) * ${c.anchor.at})` }}
+          />
+        ) : null,
+      )}
+
+      <div className="stage">
         <div className="art">
           <FrameCanvas
-            urls={set.urls}
-            width={set.width}
-            height={set.height}
-            fit={fit}
+            urls={reel.urls}
+            width={reel.width}
+            height={reel.height}
+            waypoints={reel.waypoints}
             progress={progress}
-            curve={c.curve}
             sectionRef={ref}
-            priority={c.n === 1}
-            label={`${c.title.join(' ')} illustration`}
-            drawnFrac={drawnFrac}
+            label="Domain Fit continuous wellness transformation journey"
           />
         </div>
-        <Scrim c={c} p={progress} />
-        <Copy c={c} p={progress} drawnFrac={drawnFrac} mobile={mobile} onBook={onBook} />
+        {chapters.map((c) => (
+          <ChapterOverlay key={c.id} c={c} p={progress} mobile={mobile} onBook={onBook} />
+        ))}
       </div>
-    </section>
+    </div>
   )
 }

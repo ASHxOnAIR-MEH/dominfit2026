@@ -1,6 +1,5 @@
 import frames from './generated/frames.json'
 
-export type Curve = [number, number][]
 export type TextPos = 'mid-left' | 'top-left' | 'bot-left'
 
 export interface ArtFit {
@@ -25,36 +24,45 @@ export interface Chapter {
   id: string
   /** Chapter order 1..10 */
   n: number
-  /** Folder number that holds this chapter's artwork */
+  /** Folder number that holds this chapter's static still artwork */
   folder: number
   title: string[]
   copy: string
-  /** Spacious scroll runway in svh */
-  len: number
-  /** Headline entrance window [start, end] in chapter scroll progress */
+  /** Headline entrance window [start, end] in unified timeline progress 0..1 */
   enter: [number, number]
-  /** Supporting line entrance window [start, end] */
+  /** Supporting line entrance window [start, end] in unified timeline progress 0..1 */
   sub: [number, number]
   /** Exit window [start, end] where copy rises and fades out */
   exit: [number, number]
-  /** Chapter progress → frame fraction keyframes (flat = hold) */
-  curve: Curve
-  /** Frame fraction used for the static still view */
+  /** Frame fraction within folder used for static still view */
   still: number
   ease?: 'soft' | 'gentle'
-  bg: string
   textPos: TextPos
   scrim?: boolean
   cta?: boolean
   hero?: boolean
-  /** Optional minimum actual canvas frame fraction (0..1) before copy becomes visible */
-  minShowFrac?: number
   fit: ArtFit
   anchor?: { id: string; at: number }
 }
 
-const std = (a: number, b: number): Curve => [[0, 0], [a, 0], [b, 1], [1, 1]]
-const EX: [number, number] = [0.86, 0.98]
+export interface FitWaypoint {
+  p: number
+  fit: ArtFit
+}
+
+export interface ContinuousReel {
+  urls: string[]
+  width: number
+  height: number
+  waypoints: FitWaypoint[]
+}
+
+export interface FrameSet { dir: string; width: number; height: number; count: number; urls: string[] }
+export const frameSets = frames as unknown as Record<string, FrameSet>
+
+/** Equal scroll runway per chapter (10 equal segments -> 100% consistent scroll-per-second). */
+export const CHAPTER_SVH_DESKTOP = 240
+export const CHAPTER_SVH_MOBILE = 185
 
 export const chapters: Chapter[] = [
   {
@@ -63,17 +71,14 @@ export const chapters: Chapter[] = [
     folder: 1,
     title: ['Start where', 'you are'],
     copy: 'A coach, a plan, and support that fits your everyday life.',
-    len: 720,
     enter: [0, 0],
     sub: [0, 0],
-    exit: [0.78, 0.94],
-    curve: std(0.06, 0.72),
+    exit: [0.078, 0.102],
     still: 0.9,
-    bg: '#faf2e5',
     textPos: 'mid-left',
     cta: true,
     hero: true,
-    fit: { wideX: 0.92, portraitX: 0.88, portraitZoom: 1.92, portraitY: 1, splitY: 0.802, topBg: '#faf2e5', botBg: '#f6e4cc', featherTop: 0.09 },
+    fit: { wideX: 0.92, portraitX: 0.88, portraitZoom: 1.92, portraitY: 1, splitY: 0.804, topBg: '#fbf1e7', botBg: '#f3e3ca', featherTop: 0.09 },
   },
   {
     id: 'orientation-call',
@@ -81,17 +86,14 @@ export const chapters: Chapter[] = [
     folder: 2,
     title: ['Free 15-minute', 'online orientation'],
     copy: 'Meet a counsellor from home and talk through what you want to work on.',
-    len: 780,
-    enter: [0.40, 0.52],
-    sub: [0.45, 0.56],
-    exit: EX,
-    curve: std(0.04, 0.62),
+    enter: [0.152, 0.170],
+    sub: [0.160, 0.176],
+    exit: [0.208, 0.224],
     still: 1,
-    bg: '#f8eee5',
     textPos: 'top-left',
     scrim: true,
-    fit: { wideX: 1, portraitX: 0.94, portraitZoom: 1.48, portraitY: 1, splitY: 0.8, topBg: '#f8eee5', botBg: '#f3e2d0', featherTop: 0.09 },
-    anchor: { id: 'programme', at: 0.2 },
+    fit: { wideX: 1, portraitX: 0.94, portraitZoom: 1.48, portraitY: 1, splitY: 0.800, topBg: '#f9f0e7', botBg: '#f9efe6', featherTop: 0.09 },
+    anchor: { id: 'programme', at: 0.178 },
   },
   {
     id: 'coaching',
@@ -99,16 +101,13 @@ export const chapters: Chapter[] = [
     folder: 3,
     title: ['One-to-one coaching', 'for your goals'],
     copy: 'Choose a goal with your coach and shape the plan together.',
-    len: 780,
-    enter: [0.42, 0.54],
-    sub: [0.47, 0.58],
-    exit: EX,
-    curve: std(0.04, 0.62),
+    enter: [0.256, 0.273],
+    sub: [0.263, 0.280],
+    exit: [0.300, 0.316],
     still: 1,
-    bg: '#fcf4ea',
     textPos: 'top-left',
     scrim: true,
-    fit: { wideX: 1, portraitX: 0.94, portraitZoom: 1.28, portraitY: 1, splitY: 0.843, topBg: '#fcf4ea', botBg: '#faf0e0', featherTop: 0.09 },
+    fit: { wideX: 1, portraitX: 0.94, portraitZoom: 1.28, portraitY: 1, splitY: 0.800, topBg: '#fef5ec', botBg: '#fcf0e2', featherTop: 0.09 },
   },
   {
     id: 'workouts',
@@ -116,15 +115,13 @@ export const chapters: Chapter[] = [
     folder: 4,
     title: ['Personalised workouts,', 'five days a week'],
     copy: 'Mobility, cardio and strength, built around your week.',
-    len: 780,
-    enter: [0.42, 0.54],
-    sub: [0.47, 0.58],
-    exit: EX,
-    curve: std(0.04, 0.62),
+    enter: [0.358, 0.375],
+    sub: [0.365, 0.382],
+    exit: [0.402, 0.418],
     still: 1,
-    bg: '#faf0e8',
     textPos: 'mid-left',
-    fit: { wideX: 0.9, portraitX: 0.88, portraitZoom: 1.85, portraitY: 1, splitY: 0.8, topBg: '#faf0e8', botBg: '#f3e2d0', featherTop: 0.09 },
+    scrim: true,
+    fit: { wideX: 0.9, portraitX: 0.88, portraitZoom: 1.85, portraitY: 1, splitY: 0.801, topBg: '#fcefe7', botBg: '#f7e4d5', featherTop: 0.09 },
   },
   {
     id: 'sanctuary',
@@ -132,17 +129,14 @@ export const chapters: Chapter[] = [
     folder: 5,
     title: ['Weekly Mental', 'Sanctuary'],
     copy: 'Set aside 35 minutes for a guided meditation.',
-    len: 640,
-    enter: [0.06, 0.20],
-    sub: [0.11, 0.24],
-    exit: [0.84, 0.96],
-    curve: [[0, 0.5], [0.06, 0.5], [0.76, 1], [1, 1]],
+    enter: [0.478, 0.494],
+    sub: [0.484, 0.500],
+    exit: [0.514, 0.528],
     still: 1,
     ease: 'gentle',
-    bg: '#fcf2e8',
     textPos: 'mid-left',
-    minShowFrac: 0.5,
-    fit: { wideX: 0.88, portraitX: 0.85, portraitZoom: 1.82, portraitY: 1, splitY: 0.759, topBg: '#fcf2e8', botBg: '#f8e4d0', featherTop: 0.09 },
+    scrim: true,
+    fit: { wideX: 0.88, portraitX: 0.85, portraitZoom: 1.82, portraitY: 1, splitY: 0.759, topBg: '#faf0e7', botBg: '#f7e6d4', featherTop: 0.09 },
   },
   {
     id: 'nutrition',
@@ -150,17 +144,13 @@ export const chapters: Chapter[] = [
     folder: 6,
     title: ['Your kitchen,', 'your nutrition plan'],
     copy: 'Build a customised nutrition plan around the food you prepare at home.',
-    len: 800,
-    enter: [0.50, 0.62],
-    sub: [0.55, 0.66],
-    exit: EX,
-    curve: std(0.04, 0.62),
+    enter: [0.550, 0.566],
+    sub: [0.556, 0.572],
+    exit: [0.598, 0.612],
     still: 1,
-    bg: '#f9ede2',
     textPos: 'mid-left',
     scrim: true,
-    minShowFrac: 0.66,
-    fit: { wideX: 1, portraitX: 0.72, portraitZoom: 1.38, portraitY: 1, splitY: 0.871, topBg: '#f9ede2', botBg: '#fbeddd', featherTop: 0.14 },
+    fit: { wideX: 1, portraitX: 0.72, portraitZoom: 1.38, portraitY: 1, splitY: 0.872, topBg: '#f9efe5', botBg: '#fbefe3', featherTop: 0.14 },
   },
   {
     id: 'habits',
@@ -168,16 +158,13 @@ export const chapters: Chapter[] = [
     folder: 7,
     title: ['Daily habit', 'tracking'],
     copy: 'See the habits you’ve completed, one day at a time.',
-    len: 780,
-    enter: [0.42, 0.54],
-    sub: [0.47, 0.58],
-    exit: EX,
-    curve: std(0.04, 0.62),
+    enter: [0.642, 0.658],
+    sub: [0.648, 0.664],
+    exit: [0.700, 0.715],
     still: 1,
-    bg: '#f9f1e6',
     textPos: 'bot-left',
     scrim: true,
-    fit: { wideX: 0.96, portraitX: 0.58, portraitZoom: 1.22, portraitY: 0.94, splitY: 0.8, topBg: '#f9f1e6', botBg: '#f5e5d3', featherTop: 0.08 },
+    fit: { wideX: 0.96, portraitX: 0.58, portraitZoom: 1.22, portraitY: 0.94, splitY: 0.799, topBg: '#fbf1e8', botBg: '#f6e6d6', featherTop: 0.08 },
   },
   {
     id: 'follow-ups',
@@ -185,16 +172,13 @@ export const chapters: Chapter[] = [
     folder: 8,
     title: ['Regular follow-ups', 'and feedback'],
     copy: 'When your week changes, you and your coach can adjust the plan.',
-    len: 800,
-    enter: [0.44, 0.56],
-    sub: [0.49, 0.60],
-    exit: EX,
-    curve: std(0.04, 0.62),
+    enter: [0.754, 0.770],
+    sub: [0.760, 0.776],
+    exit: [0.805, 0.820],
     still: 1,
-    bg: '#fcf1e5',
     textPos: 'top-left',
     scrim: true,
-    fit: { wideX: 0.96, portraitX: 0.94, portraitZoom: 1.18, portraitY: 0.94, splitY: 0.812, topBg: '#fcf1e5', botBg: '#f8e8d5', featherTop: 0.08 },
+    fit: { wideX: 0.96, portraitX: 0.94, portraitZoom: 1.18, portraitY: 0.94, splitY: 0.811, topBg: '#fbf1e7', botBg: '#f8e8d8', featherTop: 0.08 },
   },
   {
     id: 'healthy',
@@ -202,16 +186,13 @@ export const chapters: Chapter[] = [
     folder: 9,
     title: ['Healthy', 'and happy'],
     copy: 'Feel more confident in your everyday routine.',
-    len: 780,
-    enter: [0.42, 0.54],
-    sub: [0.47, 0.58],
-    exit: EX,
-    curve: std(0.04, 0.62),
+    enter: [0.854, 0.870],
+    sub: [0.860, 0.876],
+    exit: [0.905, 0.920],
     still: 1,
-    bg: '#fffeef',
     textPos: 'mid-left',
     scrim: true,
-    fit: { wideX: 1, portraitX: 0.88, portraitZoom: 1.92, portraitY: 1, splitY: 0.8, topBg: '#fffeef', botBg: '#ecc79e', featherTop: 0.14 },
+    fit: { wideX: 1, portraitX: 0.88, portraitZoom: 1.92, portraitY: 1, splitY: 0.798, topBg: '#fffeef', botBg: '#ebc5a1', featherTop: 0.14 },
   },
   {
     id: 'clinical-panel',
@@ -219,19 +200,61 @@ export const chapters: Chapter[] = [
     folder: 10,
     title: ['The clinical', 'advisory panel'],
     copy: 'Meet the clinicians who help guide how Domain Fit supports you.',
-    len: 800,
-    enter: [0.42, 0.54],
-    sub: [0.47, 0.58],
-    exit: EX,
-    curve: std(0.04, 0.62),
+    enter: [0.950, 0.965],
+    sub: [0.956, 0.971],
+    exit: [1.05, 1.10],
     still: 1,
-    bg: '#faedde',
     textPos: 'mid-left',
     scrim: true,
-    fit: { wideX: 1, portraitX: 0.95, portraitZoom: 1.32, portraitY: 0.96, splitY: 0.8, topBg: '#faedde', botBg: '#f9ede0', featherTop: 0.09 },
-    anchor: { id: 'panel', at: 0.2 },
+    fit: { wideX: 1, portraitX: 0.95, portraitZoom: 1.32, portraitY: 0.96, splitY: 0.800, topBg: '#faeee0', botBg: '#fcf0e2', featherTop: 0.09 },
+    anchor: { id: 'panel', at: 0.978 },
   },
 ]
 
-export interface FrameSet { dir: string; width: number; height: number; count: number; urls: string[] }
-export const frameSets = frames as unknown as Record<string, FrameSet>
+function pushSlice(out: string[], folder: number, start: number, endInclusive: number, step = 1) {
+  const urls = frameSets[folder]?.urls
+  if (!urls?.length) return
+  const hi = Math.min(urls.length - 1, endInclusive)
+  for (let i = Math.max(0, start); i <= hi; i += step) out.push(urls[i])
+}
+
+/**
+ * Stitches scenes 1..10 into one unbroken 1,149-frame reel with balanced chapter slices:
+ * - Removes duplicate seam frames (`scene[N][120] === scene[N+1][0]`).
+ * - Skips redundant motionless opening frames (`S01[0..17]`) and subsamples the prolonged
+ *   static meditation hold (`S06[0..48]` step 3) so every chapter glides smoothly at uniform speed.
+ */
+export function buildContinuousReel(): ContinuousReel {
+  const urls: string[] = []
+  pushSlice(urls, 1, 18, 119)
+  pushSlice(urls, 2, 0, 119)
+  pushSlice(urls, 3, 0, 119)
+  pushSlice(urls, 4, 0, 119)
+  pushSlice(urls, 5, 0, 119)
+  pushSlice(urls, 6, 0, 48, 3)
+  pushSlice(urls, 6, 51, 119)
+  pushSlice(urls, 7, 0, 119)
+  pushSlice(urls, 8, 0, 119)
+  pushSlice(urls, 9, 0, 119)
+  pushSlice(urls, 10, 0, 120)
+
+  const base = frameSets[1] ?? { width: 1920, height: 1080 }
+  const waypoints: FitWaypoint[] = [
+    { p: 0.000, fit: chapters[0].fit },
+    { p: 0.105, fit: { ...chapters[0].fit, topBg: '#faf0e7', botBg: '#f3e3d0' } },
+    { p: 0.185, fit: chapters[1].fit },
+    { p: 0.285, fit: chapters[2].fit },
+    { p: 0.388, fit: chapters[3].fit },
+    { p: 0.495, fit: chapters[4].fit },
+    { p: 0.580, fit: chapters[5].fit },
+    { p: 0.675, fit: chapters[6].fit },
+    { p: 0.785, fit: chapters[7].fit },
+    { p: 0.860, fit: { ...chapters[7].fit, topBg: '#fcf4e7', botBg: '#f1d6b8' } },
+    { p: 0.895, fit: chapters[8].fit },
+    { p: 0.942, fit: { ...chapters[9].fit, topBg: '#faf0e3', botBg: '#f9ecdd' } },
+    { p: 0.975, fit: chapters[9].fit },
+    { p: 1.000, fit: chapters[9].fit },
+  ]
+
+  return { urls, width: base.width, height: base.height, waypoints }
+}

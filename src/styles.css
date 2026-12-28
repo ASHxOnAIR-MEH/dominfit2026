@@ -64,10 +64,10 @@ a { color: inherit; }
 }
 .brand-o {
   display: inline-block;
-  width: 0.72em;
-  height: 0.57em;
-  margin: 0 0.035em 0 0.025em;
-  transform: translateY(0.035em);
+  width: 0.61em;
+  height: 0.61em;
+  margin: 0 0.03em 0 0.02em;
+  transform: translateY(0.03em);
   flex-shrink: 0;
 }
 .nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 34px); font-size: 0.96rem; font-weight: 500; }
@@ -79,8 +79,21 @@ a { color: inherit; }
 .btn--small { font-size: 0.88rem; padding: 0.65em 1.25em; white-space: nowrap; }
 .btn--large { font-size: 1.08rem; padding: 1.05em 2.1em; min-height: 52px; }
 
-/* spacious full-screen stage per chapter, section after section */
-.chapter { position: relative; height: calc(var(--len) * 1svh); border-bottom: 1px solid rgba(22, 25, 27, 0.06); }
+/* Unified continuous sticky experience across all 10 equal-paced sections */
+.experience {
+  --stageH: calc(100svh - var(--header));
+  position: relative;
+  height: calc(var(--chapters, 10) * var(--slice, 240) * 1svh + var(--stageH));
+  background: var(--top-bg, var(--ivory));
+}
+.slices {
+  position: absolute;
+  inset: 0 0 var(--stageH) 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+}
+.chapter-slice { flex: 1 0 0; }
 .anchor { position: absolute; left: 0; width: 1px; height: 1px; pointer-events: none; }
 
 .stage,
@@ -93,7 +106,7 @@ a { color: inherit; }
   overflow: hidden;
   background: linear-gradient(180deg, var(--top-bg, var(--ivory)) 0%, var(--top-bg, var(--ivory)) 79%, var(--bot-bg, var(--ivory)) 84%, var(--bot-bg, var(--ivory)) 100%);
 }
-.chapter-still { position: relative; top: auto; min-height: var(--stageH); border-bottom: 1px solid rgba(22, 25, 27, 0.06); }
+.chapter-still { position: relative; top: auto; min-height: var(--stageH); }
 
 /* Layer 1: Background poster + FrameCanvas filling inset: 0 */
 .art,
@@ -109,6 +122,14 @@ a { color: inherit; }
 .frame__poster { object-fit: contain; object-position: var(--wx, 95%) 100%; }
 .frame__canvas { opacity: 0; }
 .frame__canvas[data-ready] { opacity: 1; }
+
+/* Layer 2 & 3 wrapper per chapter over unified stage */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
 
 /* Layer 2: Subtle local ivory gradient behind text only where the illustration needs it */
 .scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
@@ -155,8 +176,11 @@ a { color: inherit; }
 .pos-bot-left .support p { margin-bottom: 0; }
 .roles { list-style: none; padding: 0; margin: 14px 0 0; columns: 2; column-gap: 24px; font-size: 0.94rem; font-weight: 500; line-height: 1.38; max-width: 42ch; }
 .roles li { break-inside: avoid; padding: 5px 0; border-top: 1px solid rgba(22, 25, 27, 0.15); }
+.chapter-clinical-panel .copy,
 #clinical-panel .copy { width: min(29vw, 400px); }
+.chapter-clinical-panel .headline,
 #clinical-panel .headline { font-size: clamp(1.95rem, 3.2vw, 3.35rem); }
+.chapter-clinical-panel .support,
 #clinical-panel .support { max-width: 28ch; }
 .roles-gap { font-size: 0.82rem; color: var(--teal); margin-top: 8px; }
 
@@ -168,7 +192,7 @@ a { color: inherit; }
   align-items: center;
   gap: clamp(28px, 5vw, 72px);
   padding: clamp(64px, 8svh, 110px) var(--pad);
-  background: linear-gradient(180deg, #faf2e5 0%, #f8f1de 100%);
+  background: linear-gradient(180deg, #fcf0e2 0%, #faf2e5 32%, #f8f1de 100%);
 }
 .closing__copy { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
 .closing__eyebrow { font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--teal); margin: 0; }
@@ -222,12 +246,12 @@ a { color: inherit; }
   .nav { gap: 10px; }
   .brand-wordmark { font-size: 1.48rem; }
   .btn--small { font-size: 0.78rem; padding: 0.62em 1.05em; }
-  .chapter { height: calc(var(--len) * 0.74svh); }
 
   .copy,
   .pos-mid-left .copy,
   .pos-top-left .copy,
   .pos-bot-left .copy,
+  .chapter-clinical-panel .copy,
   #clinical-panel .copy {
     left: 20px;
     right: 20px;
@@ -245,6 +269,7 @@ a { color: inherit; }
 
   .headline,
   .pos-top-left .headline,
+  .chapter-clinical-panel .headline,
   #clinical-panel .headline {
     font-size: clamp(2.05rem, 8.5vw, 2.7rem);
     line-height: 1.04;
@@ -252,6 +277,7 @@ a { color: inherit; }
   }
   .support,
   .pos-top-left .support,
+  .chapter-clinical-panel .support,
   #clinical-panel .support { max-width: 34ch; }
   .support p { font-size: 1.02rem; line-height: 1.45; margin-bottom: 16px; }
   .roles { columns: 1; font-size: 0.88rem; }

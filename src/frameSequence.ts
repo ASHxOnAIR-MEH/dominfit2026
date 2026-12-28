@@ -1,16 +1,16 @@
 /**
  * Bounded, direction-aware frame loader. Lives outside React state.
  * - Prioritizes exact target frame first, then frames ahead in travel direction, then coarse keyframes.
- * - Keeps in-flight decodes alive while within the retention window so continuous wheel/trackpad
- *   scrolling streams frames smoothly without self-cancelling mid-scroll.
- * - Releases decoded bitmaps once the chapter leaves the viewport neighborhood.
+ * - Keeps coarse landmarks across the unified reel so anchor jumps (`#programme`, `#panel`) render
+ *   immediately, while evicting intermediate distant frames to keep memory bounded.
  */
-const MAX_ACTIVE = 8
-const AHEAD = 32
-const BEHIND = 12
-const KEEP_AHEAD = 96
-const KEEP_BEHIND = 48
+const MAX_ACTIVE = 12
+const AHEAD = 54
+const BEHIND = 18
+const KEEP_AHEAD = 130
+const KEEP_BEHIND = 64
 const KEYFRAME_STEP = 12
+const LANDMARK_STEP = 60
 
 interface Pending { img: HTMLImageElement; cancelled: boolean }
 
@@ -31,6 +31,10 @@ export class FrameSequence {
   get(i: number) { return this.cache.get(i) }
 
   indexOf(img: HTMLImageElement) { return this.idx.get(img) ?? -1 }
+
+  private isPinned(i: number) {
+    return i === 0 || i === this.urls.length - 1 || i % LANDMARK_STEP === 0
+  }
 
   /** Nearest decoded frame within `radius` so fast scrolling stays fluid while exact target decodes. */
   nearest(i: number, radius: number) {
@@ -54,12 +58,15 @@ export class FrameSequence {
       if (k <= AHEAD) wanted.push(this.center + this.dir * k)
       if (k <= BEHIND) wanted.push(this.center - this.dir * k)
     }
-    // Coarse keyframes across the retention window so rapid scrubs always have a close pose ready
+
     const hi = Math.min(n - 1, this.center + (this.dir > 0 ? KEEP_AHEAD : KEEP_BEHIND))
     const lo = Math.max(0, this.center - (this.dir > 0 ? KEEP_BEHIND : KEEP_AHEAD))
     for (let k = Math.ceil(lo / KEYFRAME_STEP) * KEYFRAME_STEP; k <= hi; k += KEYFRAME_STEP) {
       wanted.push(k)
     }
+
+    // Add coarse reel-wide landmarks last so jump-scrolls never hit an empty gap
+    for (let k = 0; k < n; k += LANDMARK_STEP) wanted.push(k)
     wanted.push(0, n - 1)
 
     const seen = new Set<number>()
@@ -71,18 +78,16 @@ export class FrameSequence {
       }
     }
 
-    // Only cancel in-flight requests that have fallen completely outside the retention window
     for (const [i, p] of this.pending) {
-      if (i < lo && i !== 0 || i > hi && i !== n - 1) {
+      if ((i < lo || i > hi) && !this.isPinned(i)) {
         p.cancelled = true
         p.img.src = ''
         this.pending.delete(i)
       }
     }
 
-    // Release distant decoded frames (keep 0 and current center)
     for (const i of this.cache.keys()) {
-      if (i !== 0 && i !== this.center && (i < lo || i > hi)) {
+      if (i !== this.center && (i < lo || i > hi) && !this.isPinned(i)) {
         this.cache.delete(i)
       }
     }
@@ -124,7 +129,7 @@ export class FrameSequence {
       this.pending.delete(i)
       const lo = this.center - KEEP_BEHIND - AHEAD
       const hi = this.center + KEEP_AHEAD + AHEAD
-      if (ok && (i === 0 || i === this.urls.length - 1 || (i >= lo && i <= hi))) {
+      if (ok && (this.isPinned(i) || (i >= lo && i <= hi))) {
         this.idx.set(img, i)
         this.cache.set(i, img)
         this.onFrame()
