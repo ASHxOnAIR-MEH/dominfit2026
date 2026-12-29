@@ -3,43 +3,81 @@ import type { MotionValue } from 'motion/react'
 import { FrameSequence } from './frameSequence'
 import type { ArtFit, FitWaypoint } from './chapters'
 
-function parseHex(hex: string): [number, number, number] {
+type RGB = [number, number, number]
+
+interface ResolvedFit {
+  wideX: number
+  portraitX: number
+  portraitZoom: number
+  portraitY: number
+  splitY: number
+  topRgb: RGB
+  botRgb: RGB
+  skyL: RGB
+  skyM: RGB
+  skyR: RGB
+  featherTop: number
+}
+
+function parseHex(hex: string): RGB {
   const n = parseInt(hex.replace('#', ''), 16)
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
-function rgbStr(rgb: [number, number, number], alpha = 1) {
+function rgbStr(rgb: RGB, alpha = 1) {
   const r = Math.round(rgb[0])
   const g = Math.round(rgb[1])
   const b = Math.round(rgb[2])
   return alpha >= 1 ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${alpha})`
 }
 
-function lerpRgb(a: string, b: string, t: number): [number, number, number] {
-  const ca = parseHex(a)
-  const cb = parseHex(b)
-  return [
-    ca[0] + (cb[0] - ca[0]) * t,
-    ca[1] + (cb[1] - ca[1]) * t,
-    ca[2] + (cb[2] - ca[2]) * t,
-  ]
-}
-
 function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t
 }
 
-function resolveFit(waypoints: FitWaypoint[], p: number) {
+function lerpRgbTuple(a: RGB, b: RGB, t: number): RGB {
+  return [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t,
+    a[2] + (b[2] - a[2]) * t,
+  ]
+}
+
+function rgbDiff(a: RGB, b: RGB) {
+  return Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])
+}
+
+function toResolved(f: ArtFit): ResolvedFit {
+  const top = parseHex(f.topBg)
+  const sky = f.skyGrad ? f.skyGrad.map(parseHex) : [top, top, top]
+  return {
+    wideX: f.wideX,
+    portraitX: f.portraitX,
+    portraitZoom: f.portraitZoom,
+    portraitY: f.portraitY,
+    splitY: f.splitY,
+    topRgb: top,
+    botRgb: parseHex(f.botBg),
+    skyL: sky[0],
+    skyM: sky[1],
+    skyR: sky[2],
+    featherTop: f.featherTop ?? 0.09,
+  }
+}
+
+interface ResolvedWaypoint {
+  p: number
+  fit: ResolvedFit
+}
+
+function resolveFit(waypoints: ResolvedWaypoint[], p: number): ResolvedFit {
   if (!waypoints.length) {
-    return {
+    return toResolved({
       wideX: 1, portraitX: 0.9, portraitZoom: 1.5, portraitY: 1, splitY: 0.8,
-      topRgb: parseHex('#faf2e5'), botRgb: parseHex('#f6e4cc'), featherTop: 0.09,
-    }
+      topBg: '#FCF3EA', botBg: '#F9E7CF', featherTop: 0.09,
+    })
   }
-  if (p <= waypoints[0].p) {
-    const f = waypoints[0].fit
-    return { ...f, topRgb: parseHex(f.topBg), botRgb: parseHex(f.botBg), featherTop: f.featherTop ?? 0.09 }
-  }
+  if (p <= waypoints[0].p) return waypoints[0].fit
   for (let i = 1; i < waypoints.length; i++) {
     const prev = waypoints[i - 1]
     const next = waypoints[i]
@@ -53,14 +91,156 @@ function resolveFit(waypoints: FitWaypoint[], p: number) {
         portraitZoom: lerp(a.portraitZoom, b.portraitZoom, t),
         portraitY: lerp(a.portraitY, b.portraitY, t),
         splitY: lerp(a.splitY, b.splitY, t),
-        topRgb: lerpRgb(a.topBg, b.topBg, t),
-        botRgb: lerpRgb(a.botBg, b.botBg, t),
-        featherTop: lerp(a.featherTop ?? 0.09, b.featherTop ?? 0.09, t),
+        topRgb: lerpRgbTuple(a.topRgb, b.topRgb, t),
+        botRgb: lerpRgbTuple(a.botRgb, b.botRgb, t),
+        skyL: lerpRgbTuple(a.skyL, b.skyL, t),
+        skyM: lerpRgbTuple(a.skyM, b.skyM, t),
+        skyR: lerpRgbTuple(a.skyR, b.skyR, t),
+        featherTop: lerp(a.featherTop, b.featherTop, t),
       }
     }
   }
-  const f = waypoints[waypoints.length - 1].fit
-  return { ...f, topRgb: parseHex(f.topBg), botRgb: parseHex(f.botBg), featherTop: f.featherTop ?? 0.09 }
+  return waypoints[waypoints.length - 1].fit
+}
+
+/** Shared canvas renderer used by both continuous playback and static-mode stills. */
+function paintResolvedFrame(
+  ctx: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
+  img: HTMLImageElement,
+  width: number,
+  height: number,
+  fit: ResolvedFit,
+) {
+  const cw = canvas.width
+  const ch = canvas.height
+  if (!cw || !ch) return
+  const iw = img.naturalWidth || width
+  const ih = img.naturalHeight || height
+  const aspect = cw / ch
+  const portrait = aspect < 1.05
+
+  // Keep tall phones (360–430px, aspect <= 0.58) unchanged while capping portrait artwork height
+  // on squarer portrait tablets (768x1024, 1024x1366) and ultra-short phones (320x568) so the
+  // upper editorial text and hero CTA never collide with character heads.
+  const cssH = canvas.clientHeight || ch
+  const portraitMaxH = portrait && aspect > 0.58 ? (cssH < 560 ? 0.48 : 0.60) : 0.96
+  const maxHScale = (ch * portraitMaxH) / ih
+  const s = portrait
+    ? Math.min(maxHScale, (cw / iw) * fit.portraitZoom)
+    : Math.min(cw / iw, maxHScale)
+
+  const dw = Math.round(iw * s)
+  const dh = Math.round(ih * s)
+  const dx = Math.round((cw - dw) * (portrait ? fit.portraitX : fit.wideX))
+  const dy = portrait ? Math.round((ch - dh) * fit.portraitY) : ch - dh
+
+  const splitPx = Math.max(0, Math.min(ch, Math.round(dy + dh * fit.splitY)))
+  const hasSkyGrad = rgbDiff(fit.skyL, fit.skyR) > 3 || rgbDiff(fit.skyL, fit.skyM) > 3
+
+  const topOpaque = rgbStr(fit.topRgb, 1)
+  const topZero = rgbStr(fit.topRgb, 0)
+  const botOpaque = rgbStr(fit.botRgb, 1)
+  const botZero = rgbStr(fit.botRgb, 0)
+
+  // Wall fill (supports smooth directional sunlight wash for Chapter 09)
+  if (hasSkyGrad) {
+    const gSky = portrait
+      ? ctx.createLinearGradient(0, 0, 0, Math.max(1, splitPx))
+      : ctx.createLinearGradient(0, 0, cw, 0)
+    gSky.addColorStop(0, rgbStr(fit.skyL, 1))
+    const midStop = portrait
+      ? Math.max(0.05, Math.min(0.92, dy / Math.max(1, splitPx)))
+      : 0.52
+    gSky.addColorStop(midStop, rgbStr(fit.skyM, 1))
+    gSky.addColorStop(1, rgbStr(fit.skyR, 1))
+    ctx.fillStyle = gSky
+  } else {
+    ctx.fillStyle = topOpaque
+  }
+  ctx.fillRect(0, 0, cw, splitPx)
+
+  // Floor fill
+  ctx.fillStyle = botOpaque
+  ctx.fillRect(0, splitPx, cw, ch - splitPx)
+
+  ctx.drawImage(img, dx, dy, dw, dh)
+
+  // Top-edge feathering into wall / sunlit sky
+  if (dy > 2) {
+    const fh = Math.max(10, Math.round(dh * fit.featherTop))
+    if (hasSkyGrad && !portrait) {
+      // Sample the horizontal sky gradient across 12 columns so wide sunlit scenes feather with zero color band
+      const cols = 12
+      const x0 = Math.max(0, dx - 1)
+      const totalW = Math.min(cw - x0, dw + 2)
+      const colW = totalW / cols
+      for (let i = 0; i < cols; i++) {
+        const cx = x0 + colW * (i + 0.5)
+        const u = Math.max(0, Math.min(1, cx / Math.max(1, cw)))
+        const colRgb = u <= 0.52
+          ? lerpRgbTuple(fit.skyL, fit.skyM, u / 0.52)
+          : lerpRgbTuple(fit.skyM, fit.skyR, (u - 0.52) / 0.48)
+        const g = ctx.createLinearGradient(0, dy, 0, dy + fh)
+        g.addColorStop(0, rgbStr(colRgb, 1))
+        g.addColorStop(1, rgbStr(colRgb, 0))
+        ctx.fillStyle = g
+        ctx.fillRect(Math.floor(x0 + i * colW), dy - 1, Math.ceil(colW) + 1, fh + 2)
+      }
+    } else {
+      const edgeRgb = hasSkyGrad ? fit.skyM : fit.topRgb
+      const g = ctx.createLinearGradient(0, dy, 0, dy + fh)
+      g.addColorStop(0, rgbStr(edgeRgb, 1))
+      g.addColorStop(1, rgbStr(edgeRgb, 0))
+      ctx.fillStyle = g
+      ctx.fillRect(Math.max(0, dx - 1), dy - 1, Math.min(cw, dw + 2), fh + 2)
+    }
+  }
+
+  // Bottom-edge feathering into floor extension (used when portraitY < 1 lifts artwork cleanly)
+  if (dy + dh < ch - 2) {
+    const fh = Math.max(12, Math.round(dh * 0.08))
+    const g = ctx.createLinearGradient(0, dy + dh - fh, 0, dy + dh)
+    g.addColorStop(0, botZero)
+    g.addColorStop(1, botOpaque)
+    ctx.fillStyle = g
+    ctx.fillRect(Math.max(0, dx - 1), dy + dh - fh, Math.min(cw, dw + 2), fh + 2)
+  }
+
+  // Left-edge feathering when stage is wider than the 16:9 artwork
+  if (dx > 2) {
+    const fw = Math.max(16, Math.round(dw * 0.08))
+    const leftTop = hasSkyGrad ? fit.skyL : fit.topRgb
+    const gTop = ctx.createLinearGradient(dx, 0, dx + fw, 0)
+    gTop.addColorStop(0, rgbStr(leftTop, 1))
+    gTop.addColorStop(1, rgbStr(leftTop, 0))
+    ctx.fillStyle = gTop
+    ctx.fillRect(dx - 1, 0, fw + 2, splitPx)
+
+    const gBot = ctx.createLinearGradient(dx, 0, dx + fw, 0)
+    gBot.addColorStop(0, botOpaque)
+    gBot.addColorStop(1, botZero)
+    ctx.fillStyle = gBot
+    ctx.fillRect(dx - 1, splitPx, fw + 2, ch - splitPx)
+  }
+
+  // Right-edge feathering if wideX < 1 leaves right margin
+  if (dx + dw < cw - 2) {
+    const fw = Math.max(16, Math.round(dw * 0.06))
+    const rx = dx + dw - fw
+    const rightTop = hasSkyGrad ? fit.skyR : fit.topRgb
+    const gTop = ctx.createLinearGradient(rx, 0, dx + dw, 0)
+    gTop.addColorStop(0, rgbStr(rightTop, 0))
+    gTop.addColorStop(1, rgbStr(rightTop, 1))
+    ctx.fillStyle = gTop
+    ctx.fillRect(rx, 0, fw + 2, splitPx)
+
+    const gBot = ctx.createLinearGradient(rx, 0, dx + dw, 0)
+    gBot.addColorStop(0, botZero)
+    gBot.addColorStop(1, botOpaque)
+    ctx.fillStyle = gBot
+    ctx.fillRect(rx, splitPx, fw + 2, ch - splitPx)
+  }
 }
 
 interface Props {
@@ -75,10 +255,9 @@ interface Props {
 
 /**
  * Full-stage continuous scroll-controlled JPG canvas:
- * - Maps timeline progress linearly 1:1 across all frames so scroll-per-second speed is identical
- *   across every section (no FPS cap throttles or uneven hold curves).
- * - Smoothly interpolates ArtFit framing and wall/floor ivory tones between scene waypoints so
- *   camera placement and studio tones never jump or break across transitions.
+ * - Preserves 1,149-frame linear 1:1 scroll-to-frame mapping and FrameSequence loading untouched.
+ * - Interpolates ArtFit framing, wall/floor tones, and directional sky wash seamlessly.
+ * - Uses bidirectional landmark fallback so jump-scrolls never stall on stale frames.
  */
 export function FrameCanvas({ urls, width, height, waypoints, progress, sectionRef, label }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -89,10 +268,11 @@ export function FrameCanvas({ urls, width, height, waypoints, progress, sectionR
     const ctx = canvas.getContext('2d', { alpha: false })
     if (!ctx) return
     const seq = new FrameSequence(urls)
+    const resolvedWaypoints: ResolvedWaypoint[] = waypoints.map((w) => ({ p: w.p, fit: toResolved(w.fit) }))
     let raf = 0
     let active = true
     let target = 0
-    let current = 0
+    let current = -1
     let lastP = progress.get()
     let dir = 1
     let lastDrawn: HTMLImageElement | undefined
@@ -101,134 +281,54 @@ export function FrameCanvas({ urls, width, height, waypoints, progress, sectionR
     const indexFor = (p: number) => Math.max(0, Math.min(urls.length - 1, Math.round(p * (urls.length - 1))))
 
     const paint = (img: HTMLImageElement, frameIdx: number) => {
-      const cw = canvas.width
-      const ch = canvas.height
-      if (!cw || !ch) return
-      const iw = img.naturalWidth || width
-      const ih = img.naturalHeight || height
-      const portrait = cw / ch < 1.05
       const p = urls.length > 1 ? frameIdx / (urls.length - 1) : 0
-      const fit = resolveFit(waypoints, p)
-
-      const maxHScale = (ch * 0.96) / ih
-      const s = portrait
-        ? Math.min(maxHScale, (cw / iw) * fit.portraitZoom)
-        : Math.min(cw / iw, maxHScale)
-
-      const dw = Math.round(iw * s)
-      const dh = Math.round(ih * s)
-      const dx = Math.round((cw - dw) * (portrait ? fit.portraitX : fit.wideX))
-      const dy = portrait ? Math.round((ch - dh) * fit.portraitY) : ch - dh
-
-      const splitPx = Math.max(0, Math.min(ch, Math.round(dy + dh * fit.splitY)))
-      const topOpaque = rgbStr(fit.topRgb, 1)
-      const topZero = rgbStr(fit.topRgb, 0)
-      const botOpaque = rgbStr(fit.botRgb, 1)
-      const botZero = rgbStr(fit.botRgb, 0)
-
-      ctx.fillStyle = topOpaque
-      ctx.fillRect(0, 0, cw, splitPx)
-      ctx.fillStyle = botOpaque
-      ctx.fillRect(0, splitPx, cw, ch - splitPx)
-
-      ctx.drawImage(img, dx, dy, dw, dh)
-
-      if (dy > 2) {
-        const fh = Math.max(8, Math.round(dh * fit.featherTop))
-        const g = ctx.createLinearGradient(0, dy, 0, dy + fh)
-        g.addColorStop(0, topOpaque)
-        g.addColorStop(1, topZero)
-        ctx.fillStyle = g
-        ctx.fillRect(Math.max(0, dx - 1), dy - 1, Math.min(cw, dw + 2), fh + 2)
-      }
-
-      if (dy + dh < ch - 2) {
-        const fh = Math.max(8, Math.round(dh * 0.06))
-        const g = ctx.createLinearGradient(0, dy + dh - fh, 0, dy + dh)
-        g.addColorStop(0, botZero)
-        g.addColorStop(1, botOpaque)
-        ctx.fillStyle = g
-        ctx.fillRect(Math.max(0, dx - 1), dy + dh - fh, Math.min(cw, dw + 2), fh + 2)
-      }
-
-      if (dx > 2) {
-        const fw = Math.max(16, Math.round(dw * 0.08))
-        const gTop = ctx.createLinearGradient(dx, 0, dx + fw, 0)
-        gTop.addColorStop(0, topOpaque)
-        gTop.addColorStop(1, topZero)
-        ctx.fillStyle = gTop
-        ctx.fillRect(dx - 1, 0, fw + 2, splitPx)
-
-        const gBot = ctx.createLinearGradient(dx, 0, dx + fw, 0)
-        gBot.addColorStop(0, botOpaque)
-        gBot.addColorStop(1, botZero)
-        ctx.fillStyle = gBot
-        ctx.fillRect(dx - 1, splitPx, fw + 2, ch - splitPx)
-      }
-
-      if (dx + dw < cw - 2) {
-        const fw = Math.max(16, Math.round(dw * 0.06))
-        const rx = dx + dw - fw
-        const gTop = ctx.createLinearGradient(rx, 0, dx + dw, 0)
-        gTop.addColorStop(0, topZero)
-        gTop.addColorStop(1, topOpaque)
-        ctx.fillStyle = gTop
-        ctx.fillRect(rx, 0, fw + 2, splitPx)
-
-        const gBot = ctx.createLinearGradient(rx, 0, dx + dw, 0)
-        gBot.addColorStop(0, botZero)
-        gBot.addColorStop(1, botOpaque)
-        ctx.fillStyle = gBot
-        ctx.fillRect(rx, splitPx, fw + 2, ch - splitPx)
-      }
+      paintResolvedFrame(ctx, canvas, img, width, height, resolveFit(resolvedWaypoints, p))
     }
 
     const draw = () => {
       raf = 0
       if (!drewOnce) {
-        const img = seq.get(target) ?? seq.nearest(target, 60)
+        const img = seq.get(target) ?? seq.nearest(target, 96)
         if (img) {
           const fi = seq.indexOf(img) >= 0 ? seq.indexOf(img) : target
           paint(img, fi)
           lastDrawn = img
           current = fi
           canvas.dataset.drawn = String(current)
+          canvas.dataset.cache = String(seq.cachedCount)
           drewOnce = true
           canvas.dataset.ready = '1'
-          if (current !== target) schedule()
         }
         return
       }
 
-      const diff = target - current
-      if (diff === 0) return
+      if (target === current) return
 
-      // Native-refresh responsive tracking: small deltas snap/step smoothly 1:1; fast scrolls catch up cleanly
-      const abs = Math.abs(diff)
-      const mag = abs <= 2 ? 1 : Math.max(2, Math.round(abs * 0.45))
-      const step = diff > 0 ? mag : -mag
-      const next = diff > 0 ? Math.min(target, current + step) : Math.max(target, current + step)
-
-      const img = seq.get(next)
-      if (img) {
-        paint(img, next)
-        lastDrawn = img
-        current = next
+      // Direct 1:1 paint on cache hit — zero delayed frame chasing
+      const exactImg = seq.get(target)
+      if (exactImg) {
+        paint(exactImg, target)
+        lastDrawn = exactImg
+        current = target
         canvas.dataset.drawn = String(current)
-      } else {
-        const fallback = seq.nearest(target, 60) ?? seq.nearest(next, 24)
-        if (fallback && fallback !== lastDrawn) {
-          const fi = seq.indexOf(fallback)
-          if ((diff > 0 && fi > current && fi <= target) || (diff < 0 && fi < current && fi >= target)) {
-            paint(fallback, fi)
-            lastDrawn = fallback
-            current = fi
-            canvas.dataset.drawn = String(current)
-          }
-        }
+        canvas.dataset.cache = String(seq.cachedCount)
+        return
       }
 
-      if (current !== target) schedule()
+      // Exact target still downloading/decoding: paint the nearest decoded frame strictly closer
+      // to target (prevents blank frames and stale older-frame overwrites); seq.onFrame will wake
+      // draw() the moment target finishes decoding without spinning an idle 60fps rAF loop.
+      const fallback = seq.nearest(target, 96)
+      if (fallback && fallback !== lastDrawn) {
+        const fi = seq.indexOf(fallback)
+        if (fi >= 0 && Math.abs(target - fi) < Math.abs(target - current)) {
+          paint(fallback, fi)
+          lastDrawn = fallback
+          current = fi
+          canvas.dataset.drawn = String(current)
+          canvas.dataset.cache = String(seq.cachedCount)
+        }
+      }
     }
     const schedule = () => { if (!raf) raf = requestAnimationFrame(draw) }
     seq.onFrame = schedule
@@ -258,7 +358,12 @@ export function FrameCanvas({ urls, width, height, waypoints, progress, sectionR
       if (idx !== target || !drewOnce) {
         target = idx
         if (active) seq.focus(idx, dir)
-        schedule()
+        // Paint directly inside the scroll rAF tick so canvas & typography stay in 0-frame lockstep
+        if (raf) {
+          cancelAnimationFrame(raf)
+          raf = 0
+        }
+        draw()
       }
     }
 
@@ -295,7 +400,7 @@ export function FrameCanvas({ urls, width, height, waypoints, progress, sectionR
   }, [urls, width, height, waypoints, progress, sectionRef])
 
   const firstFit: ArtFit = waypoints[0]?.fit ?? {
-    wideX: 0.92, portraitX: 0.88, portraitZoom: 1.92, portraitY: 1, splitY: 0.804, topBg: '#fbf1e7', botBg: '#f3e3ca',
+    wideX: 0.92, portraitX: 0.88, portraitZoom: 1.84, portraitY: 0.94, splitY: 0.798, topBg: '#FCF3EA', botBg: '#F9E7CF',
   }
 
   return (
@@ -315,6 +420,85 @@ export function FrameCanvas({ urls, width, height, waypoints, progress, sectionR
         loading="eager"
         decoding="async"
         fetchPriority="high"
+      />
+      <canvas ref={canvasRef} className="frame__canvas" aria-hidden="true" />
+    </div>
+  )
+}
+
+/** Single-frame canvas renderer for static / reduced-motion mode with full visual parity. */
+export function StaticFrameCanvas({
+  src,
+  width,
+  height,
+  fit,
+  label,
+  priority,
+}: {
+  src: string
+  width: number
+  height: number
+  fit: ArtFit
+  label: string
+  priority?: boolean
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d', { alpha: false })
+    if (!ctx) return
+
+    let cancelled = false
+    let loadedImg: HTMLImageElement | null = null
+    const resolved = toResolved(fit)
+
+    const render = () => {
+      if (!loadedImg || cancelled) return
+      const rect = canvas.getBoundingClientRect()
+      if (!rect.width || !rect.height) return
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const cw = Math.max(1, Math.round(rect.width * dpr))
+      const ch = Math.max(1, Math.round(rect.height * dpr))
+      if (canvas.width !== cw || canvas.height !== ch) {
+        canvas.width = cw
+        canvas.height = ch
+      }
+      paintResolvedFrame(ctx, canvas, loadedImg, width, height, resolved)
+      canvas.dataset.ready = '1'
+    }
+
+    const img = new Image()
+    img.decoding = 'async'
+    img.onload = () => {
+      loadedImg = img
+      render()
+    }
+    img.src = src
+
+    const ro = new ResizeObserver(render)
+    ro.observe(canvas)
+    window.addEventListener('orientationchange', render)
+
+    return () => {
+      cancelled = true
+      ro.disconnect()
+      window.removeEventListener('orientationchange', render)
+    }
+  }, [src, width, height, fit])
+
+  return (
+    <div className="frame">
+      <img
+        className="frame__poster"
+        src={src}
+        alt={label}
+        width={width}
+        height={height}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        {...(priority ? { fetchPriority: 'high' as const } : {})}
       />
       <canvas ref={canvasRef} className="frame__canvas" aria-hidden="true" />
     </div>

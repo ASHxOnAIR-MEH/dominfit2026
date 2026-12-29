@@ -1,11 +1,12 @@
-import { useCallback, useState } from 'react'
-import { MotionConfig, motion } from 'motion/react'
+import { useCallback, useEffect, useState } from 'react'
+import { MotionConfig, motion, useMotionValue } from 'motion/react'
+import type { MotionValue } from 'motion/react'
 import { LOGO_SRC } from './config'
 import { BookingModal } from './BookingModal'
 import { frameSets } from './chapters'
 import { CinematicExperience } from './Chapter'
 
-/** Signature 3-segment rounded-triangle "o" glyph matching the updated domainfit logo. */
+/** Signature 3-segment rounded-triangle "o" glyph matching the domainfit logo. */
 function TriangleOGlyph() {
   return (
     <svg className="brand-o" viewBox="0 0 100 100" fill="none" aria-hidden="true">
@@ -26,7 +27,7 @@ function TriangleOGlyph() {
 }
 
 function Brand() {
-  if (LOGO_SRC) return <img src={LOGO_SRC} alt="domainfit" height={30} />
+  if (LOGO_SRC) return <img src={LOGO_SRC} alt="domainfit" height={28} />
   return (
     <span className="brand-wordmark" aria-label="domainfit">
       <span>d</span>
@@ -36,70 +37,144 @@ function Brand() {
   )
 }
 
-function Header({ onBook }: { onBook: () => void }) {
+function Header({
+  progress,
+  staticMode,
+  onBook,
+}: {
+  progress: MotionValue<number>
+  staticMode: boolean
+  onBook: () => void
+}) {
+  const [scrolled, setScrolled] = useState(false)
+  const [sunlit, setSunlit] = useState(false)
+
+  useEffect(() => {
+    const syncFromScroll = () => {
+      if (staticMode) {
+        setScrolled(window.scrollY > 140)
+        setSunlit(false)
+        return
+      }
+      const p = progress.get()
+      setScrolled(p > 0.055)
+      setSunlit(p >= 0.835 && p <= 0.925)
+    }
+    syncFromScroll()
+    if (staticMode) {
+      window.addEventListener('scroll', syncFromScroll, { passive: true })
+      return () => window.removeEventListener('scroll', syncFromScroll)
+    }
+    return progress.on('change', (p) => {
+      const nextScrolled = p > 0.055
+      const nextSun = p >= 0.835 && p <= 0.925
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled))
+      setSunlit((prev) => (prev === nextSun ? prev : nextSun))
+    })
+  }, [progress, staticMode])
+
   return (
-    <motion.header
+    <header
       className="site-header"
-      initial={{ y: -24, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      data-scrolled={scrolled ? '1' : '0'}
+      data-sun={sunlit ? '1' : '0'}
     >
-      <a className="brand" href="#top" aria-label="Domain Fit home">
-        <Brand />
-      </a>
-      <nav className="nav" aria-label="Primary">
-        <a href="#programme" className="nav__link">Programme</a>
-        <a href="#panel" className="nav__link">Clinical panel</a>
-        <button type="button" onClick={onBook} className="btn btn--small">Book 15 min free Orientation</button>
-      </nav>
-    </motion.header>
+      <div className="site-header__bar">
+        <a className="brand" href="#top" aria-label="domainfit home">
+          <Brand />
+        </a>
+        <nav className="nav" aria-label="Primary">
+          <a href="#programme" className="nav__link">Programme</a>
+          <a href="#panel" className="nav__link">Clinical Panel</a>
+          <button type="button" onClick={onBook} className="btn btn--header">
+            <span className="btn__label-desk">Book Free 15-Min Orientation</span>
+            <span className="btn__label-mob">Book Free</span>
+          </button>
+        </nav>
+      </div>
+      {!staticMode && (
+        <div className="site-header__progress" aria-hidden="true">
+          <motion.span className="site-header__progress-fill" style={{ scaleX: progress }} />
+        </div>
+      )}
+    </header>
   )
 }
 
+function getInitialStaticMode() {
+  if (typeof window === 'undefined') return false
+  const param = new URLSearchParams(window.location.search).get('static')
+  if (param === '1') return true
+  if (param === '0') return false
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
 export default function App() {
-  const [staticMode, setStaticMode] = useState(() =>
-    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('static') === '1',
-  )
+  const [staticMode, setStaticMode] = useState(getInitialStaticMode)
   const [bookingOpen, setBookingOpen] = useState(false)
+  const progress = useMotionValue(0)
   const openBooking = useCallback(() => setBookingOpen(true), [])
   const closeBooking = useCallback(() => setBookingOpen(false), [])
 
   return (
-    <MotionConfig reducedMotion="never">
-      <a className="skip" href="#main">Skip to content</a>
-      <Header onBook={openBooking} />
-      <main id="main">
-        <span id="top" />
-        <CinematicExperience staticMode={staticMode} onBook={openBooking} />
-        <section id="orientation" className="closing" aria-labelledby="closing-h">
-          <div className="closing__copy">
-            <p className="closing__eyebrow">Free Online Session</p>
-            <h2 id="closing-h" className="headline closing__h">Book 15 min free Orientation.</h2>
-            <p className="closing__sub">
-              Meet a friendly counsellor online from home, talk through your goals, and see how Domain Fit fits your week.
-            </p>
-            <button type="button" className="btn btn--large" onClick={openBooking}>
-              Book 15 min free Orientation
-            </button>
+    <MotionConfig reducedMotion="user">
+      <div className="page-shell" inert={bookingOpen ? true : undefined}>
+        <a className="skip" href="#main">Skip to main story</a>
+        <Header progress={progress} staticMode={staticMode} onBook={openBooking} />
+        <main id="main">
+          <span id="top" />
+          <CinematicExperience staticMode={staticMode} progress={progress} onBook={openBooking} />
+
+          <section id="orientation" className="closing" aria-labelledby="closing-h">
+            <div className="closing__inner">
+              <div className="closing__copy">
+                <p className="eyebrow">Take the First Step</p>
+                <h2 id="closing-h" className="headline closing__h">
+                  Let’s start with a conversation.
+                </h2>
+                <p className="closing__sub">
+                  Speak privately online from home with a domainfit counsellor, talk through your goals, and see whether the programme feels right for&nbsp;you.
+                </p>
+                <ul className="closing__points">
+                  <li>15-minute free online orientation from&nbsp;home</li>
+                  <li>One-to-one coaching, guided workouts, nutrition, and weekly&nbsp;meditation</li>
+                  <li>Clinical oversight with no obligation or payment&nbsp;required</li>
+                </ul>
+                <button type="button" className="btn btn--primary closing__cta" onClick={openBooking}>
+                  Book Free 15-Min Orientation
+                </button>
+              </div>
+              <div className="closing__media">
+                <img
+                  className="closing__img"
+                  src="/orientation-slide.jpg"
+                  alt="Illustration of a domainfit member at home speaking on a laptop with a welcoming counsellor"
+                  width={1920}
+                  height={1080}
+                  loading="eager"
+                />
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <footer className="footer">
+          <div className="footer__inner">
+            <div className="footer__brand">
+              <a className="brand" href="#top" aria-label="domainfit home"><Brand /></a>
+              <p className="footer__meta">Clinically guided personal wellness · An initiative of Heracles Fitness</p>
+            </div>
+            <div className="footer__actions">
+              <a href="#programme" className="footer__link">Programme</a>
+              <a href="#panel" className="footer__link">Clinical Panel</a>
+              <button type="button" className="motion-toggle" onClick={() => setStaticMode((s) => !s)}>
+                {staticMode ? 'Enable scroll animation' : 'Switch to static view'}
+              </button>
+            </div>
           </div>
-          <div className="closing__media">
-            <img
-              className="closing__img"
-              src="/orientation-slide.jpg"
-              alt="Online 15-minute orientation session with a friendly counsellor on a laptop"
-              width={1920}
-              height={1080}
-              loading="eager"
-            />
-          </div>
-        </section>
-      </main>
-      <footer className="footer">
-        <span className="brand"><Brand /></span>
-        <button type="button" className="motion-toggle" onClick={() => setStaticMode((s) => !s)}>
-          {staticMode ? 'Enable scroll animation' : 'Switch to static stills'}
-        </button>
-      </footer>
+        </footer>
+      </div>
+
       <BookingModal open={bookingOpen} onClose={closeBooking} />
       <span hidden data-frames={Object.keys(frameSets).length} />
     </MotionConfig>

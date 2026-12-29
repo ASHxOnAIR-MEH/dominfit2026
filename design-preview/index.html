@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>domainfit — Design System Preview (v1.0)</title>
+    <style>
+      /* =====================================================================
+         SELF-HOSTED CREATO DISPLAY (referencing existing public/fonts assets)
+         ===================================================================== */
+      @font-face {
+        font-family: 'Creato Display';
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+        src: url('../public/fonts/CreatoDisplay-Regular.woff') format('woff');
+      }
+      @font-face {
+        font-family: 'Creato Display';
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+        src: url('../public/fonts/CreatoDisplay-Medium.woff') format('woff');
+      }
+      @font-face {
+        font-family: 'Creato Display';
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+        src: url('../public/fonts/CreatoDisplay-Bold.woff') format('woff');
+      }
+      @font-face {
+        font-family: 'Creato Display';
+        font-weight: 900;
+        font-style: normal;
+        font-display: swap;
+        src: url('../public/fonts/CreatoDisplay-Black.woff') format('woff');
+      }
+
+      /* =====================================================================
+         DOMAINFIT DESIGN SYSTEM TOKENS (v1.0 — Refined Against Live Frames)
+         ===================================================================== */
+      :root {
+        /* Surfaces & Canvases */
+        --df-bg-canvas:       #FCF3EA; /* Linen Canvas — RGB dist 2.2 from median wall #FCF1E9 */
+        --df-bg-secondary:    #FCF0E2; /* Warm Cream — RGB dist 3.5 from Ch 10 / closing handoff */
+        --df-bg-sandstone:    #F6EBE0; /* Sandstone — floor-echo secondary section wash */
+        --df-bg-surface:      #FFFCF7; /* Warm Paper — modal, inputs, elevated sheets */
+        --df-bg-surface-alt:  #F4EAE0; /* Muted Linen — chips, subtle fills, table headers */
+        --df-bg-ivory-ref:    #F8F1DE; /* Baseline reference only (not used for chrome) */
+
+        /* Ink & Neutrals */
+        --df-ink-primary:     #1F2822; /* Deep Botanical Charcoal (13.83:1 on canvas) */
+        --df-ink-secondary:   #4A564D; /* Slate Sage (7.02:1 on canvas) */
+        --df-ink-tertiary:    #5E6A60; /* Quiet Moss (5.17:1 on canvas, 5.54:1 on surface) */
+        --df-ink-espresso:    #342A20; /* Sampled illustration stroke ink */
+
+        /* Brand Action — Botanical Forest */
+        --df-brand-primary:   #234F3D; /* Domain Forest (9.09:1 w/ on-brand, 8.48:1 on canvas) */
+        --df-brand-hover:     #193D2E; /* Canopy Hover (11.74:1) */
+        --df-brand-pressed:   #132F23; /* Deep Pine (14.07:1) */
+        --df-brand-soft:      #E7EFEA; /* Mist Sage — soft wash for quiet badges & selected pills */
+        --df-brand-mid:       #3E7A65; /* Clinical Sage — non-text UI, progress bar, focus accents */
+        --df-brand-mint-art:  #72B9A5; /* Artwork wristband token (decorative only, never text) */
+
+        /* Warm Timber Accent (echoing oak bench #E2B88A) */
+        --df-accent-oak:      #8A5E34; /* Accessible text oak (5.13:1 on canvas) */
+        --df-accent-oak-soft: #F5E7D7; /* Soft oak wash */
+
+        /* Hairline Borders */
+        --df-border-subtle:   #E4D9CE; /* Decorative hairlines & dividers */
+        --df-border-default:  #CFC2B5; /* Card & pill borders */
+        --df-border-input:    #8D8277; /* Form controls (3.67:1 non-text contrast on surface) */
+
+        /* Semantic Tokens */
+        --df-success:         #1E6548;
+        --df-warning:         #8A530D;
+        --df-error:           #A32E22;
+        --df-info:            #1F556D;
+        --df-on-brand:        #FFFCF7;
+
+        /* Ambient Sunlit Sky Wash (fixes Ch 09 mobile horizontal cliff) */
+        --df-sun-wash:        linear-gradient(118deg, #FEF6DB 0%, #F7DFBC 52%, #F6DDBF 100%);
+
+        /* Typography */
+        --df-font:            'Creato Display', system-ui, -apple-system, sans-serif;
+        --df-track-display:   -0.035em;
+        --df-track-head:      -0.025em;
+        --df-track-body:      -0.005em;
+        --df-track-eyebrow:    0.10em;
+
+        /* Radii */
+        --df-radius-xs:   6px;
+        --df-radius-sm:   10px;
+        --df-radius-md:   16px;
+        --df-radius-lg:   24px;
+        --df-radius-pill: 9999px;
+
+        /* Spacing (4px base grid) */
+        --df-s-1: 4px;  --df-s-2: 8px;  --df-s-3: 12px; --df-s-4: 16px;
+        --df-s-5: 20px; --df-s-6: 24px; --df-s-8: 32px; --df-s-10: 40px;
+        --df-s-12: 48px; --df-s-16: 64px; --df-s-20: 80px; --df-s-24: 96px;
+
+        /* Restrained Elevation (single subtle modal shadow only) */
+        --df-shadow-modal: 0 24px 60px rgba(31, 40, 34, 0.14), 0 2px 6px rgba(31, 40, 34, 0.04);
+        --df-shadow-phone: 0 28px 64px rgba(31, 40, 34, 0.10), 0 4px 12px rgba(31, 40, 34, 0.04);
+
+        /* Focus Ring */
+        --df-focus-ring: 0 0 0 3px var(--df-bg-surface), 0 0 0 5px var(--df-brand-primary);
+
+        /* Motion */
+        --df-ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+        --df-ease-exit:      cubic-bezier(0.32, 0, 0.67, 0);
+        --df-dur-micro:      180ms;
+        --df-dur-enter:      520ms;
+        --df-dur-exit:       300ms;
+      }
+
+      /* =====================================================================
+         BASE SPECIMEN CHROME
+         ===================================================================== */
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; background: var(--df-bg-canvas); }
+      body {
+        margin: 0;
+        font-family: var(--df-font);
+        background: var(--df-bg-canvas);
+        color: var(--df-ink-primary);
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.55;
+      }
+      img { display: block; max-width: 100%; }
+      button { font-family: inherit; }
+
+      .spec-nav {
+        position: sticky;
+        top: 0;
+        z-index: 60;
+        height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 clamp(20px, 4vw, 56px);
+        background: rgba(252, 243, 234, 0.92);
+        border-bottom: 1px solid var(--df-border-subtle);
+        backdrop-filter: blur(10px);
+      }
+      .spec-nav__links { display: flex; gap: 24px; font-size: 0.875rem; font-weight: 500; color: var(--df-ink-secondary); }
+      .spec-nav__links a { color: inherit; text-decoration: none; }
+      .spec-nav__links a:hover { color: var(--df-brand-primary); }
+      .spec-nav__tag {
+        font-size: 0.72rem; font-weight: 700; letter-spacing: var(--df-track-eyebrow);
+        text-transform: uppercase; color: var(--df-brand-primary);
+        background: var(--df-brand-soft); padding: 6px 12px; border-radius: var(--df-radius-pill);
+      }
+
+      .band {
+        padding: clamp(48px, 6vw, 88px) clamp(20px, 4vw, 56px);
+        border-bottom: 1px solid var(--df-border-subtle);
+        scroll-margin-top: 60px;
+      }
+      .band--alt { background: var(--df-bg-sandstone); }
+      .band--paper { background: var(--df-bg-surface); }
+      .band--forest { background: var(--df-brand-primary); color: var(--df-on-brand); }
+      .band__inner { max-width: 1360px; margin: 0 auto; }
+
+      .eyebrow {
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: var(--df-track-eyebrow);
+        text-transform: uppercase;
+        color: var(--df-brand-primary);
+        margin: 0 0 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .band--forest .eyebrow { color: #CBE0D5; }
+      .band__title {
+        font-size: clamp(2rem, 3.6vw, 3.1rem);
+        font-weight: 900;
+        letter-spacing: var(--df-track-display);
+        line-height: 1.05;
+        margin: 0 0 14px;
+        text-wrap: balance;
+      }
+      .band__lead {
+        font-size: 1.0625rem;
+        font-weight: 400;
+        line-height: 1.6;
+        color: var(--df-ink-secondary);
+        max-width: 60ch;
+        margin: 0 0 40px;
+      }
+
+      /* =====================================================================
+         BRAND MARK
+         ===================================================================== */
+      .brand-wordmark {
+        display: inline-flex;
+        align-items: baseline;
+        font-family: var(--df-font);
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        line-height: 1;
+        color: currentColor;
+      }
+      .brand-o {
+        display: inline-block;
+        width: 0.61em;
+        height: 0.61em;
+        margin: 0 0.03em 0 0.02em;
+        transform: translateY(0.03em);
+        flex-shrink: 0;
+      }
+
+      /* Cover */
+      .cover-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 48px;
+        align-items: end;
+      }
+      .cover-h1 {
+        font-size: clamp(2.6rem, 5.2vw, 4.75rem);
+        font-weight: 900;
+        line-height: 1.02;
+        letter-spacing: -0.04em;
+        margin: 18px 0 20px;
+        text-wrap: balance;
+      }
+      .cover-meta {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        padding-top: 24px;
+        border-top: 1px solid rgba(255, 252, 247, 0.22);
+      }
+      .cover-meta dt { font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: #CBE0D5; margin-bottom: 4px; }
+      .cover-meta dd { margin: 0; font-size: 0.95rem; font-weight: 500; }
+      .logo-lockups {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .lockup {
+        border-radius: var(--df-radius-md);
+        padding: 36px 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+      }
+      .lockup--light { background: var(--df-bg-canvas); color: var(--df-ink-primary); }
+      .lockup--paper { background: var(--df-bg-surface); color: var(--df-brand-primary); }
+      .lockup--dark  { background: var(--df-ink-primary); color: var(--df-on-brand); }
+      .lockup--sage  { background: var(--df-brand-soft); color: var(--df-brand-primary); }
+      .lockup__cap { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72; }
+
+      /* Pillars */
+      .pillars {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-top: 32px;
+      }
+      .pillar {
+        padding: 24px 0 0;
+        border-top: 1px solid var(--df-border-default);
+      }
+      .pillar__num { font-size: 0.75rem; font-weight: 700; color: var(--df-brand-primary); font-variant-numeric: tabular-nums; margin-bottom: 8px; }
+      .pillar__title { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 8px; }
+      .pillar__copy { font-size: 0.9375rem; color: var(--df-ink-secondary); margin: 0; line-height: 1.55; }
+
+      /* =====================================================================
+         SWATCHES & FRAME CALIBRATION COMPARISON
+         ===================================================================== */
+      .swatch-group-label {
+        font-size: 0.75rem; font-weight: 700; letter-spacing: var(--df-track-eyebrow);
+        text-transform: uppercase; color: var(--df-ink-tertiary); margin: 32px 0 14px;
+      }
+      .swatch-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+        gap: 14px;
+      }
+      .swatch {
+        background: var(--df-bg-surface);
+        border: 1px solid var(--df-border-subtle);
+        border-radius: var(--df-radius-sm);
+        overflow: hidden;
+      }
+      .swatch__chip { height: 76px; border-bottom: 1px solid rgba(31, 40, 34, 0.06); }
+      .swatch__body { padding: 12px 14px; }
+      .swatch__name { font-size: 0.875rem; font-weight: 700; margin: 0 0 2px; }
+      .swatch__hex { font-size: 0.78rem; font-weight: 500; color: var(--df-ink-tertiary); font-variant-numeric: tabular-nums; margin: 0 0 6px; }
+      .swatch__meta { font-size: 0.72rem; color: var(--df-ink-secondary); line-height: 1.4; margin: 0; }
+      .badge-aa {
+        display: inline-block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em;
+        color: var(--df-brand-primary); background: var(--df-brand-soft);
+        padding: 2px 6px; border-radius: 4px; margin-top: 6px;
+      }
+      .badge-art {
+        display: inline-block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em;
+        color: var(--df-accent-oak); background: var(--df-accent-oak-soft);
+        padding: 2px 6px; border-radius: 4px; margin-top: 6px;
+      }
+
+      /* Calibration Proof */
+      .cal-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 40px;
+      }
+      .cal-card {
+        background: var(--df-bg-surface);
+        border: 1px solid var(--df-border-subtle);
+        border-radius: var(--df-radius-md);
+        padding: 20px;
+      }
+      .cal-card__head { font-size: 0.875rem; font-weight: 700; margin: 0 0 12px; }
+      .cal-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .cal-box { border-radius: 10px; overflow: hidden; border: 1px solid var(--df-border-subtle); }
+      .cal-box__hdr { height: 32px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; font-size: 0.7rem; font-weight: 700; }
+      .cal-box img { width: 100%; height: 118px; object-fit: cover; object-position: 78% 22%; display: block; }
+      .cal-sky { height: 150px; position: relative; overflow: hidden; }
+      .cal-sky__fill { position: absolute; inset: 0 0 55% 0; }
+      .cal-sky img { position: absolute; bottom: 0; left: 0; width: 100%; height: 68%; object-fit: cover; object-position: 72% 10%; }
+      .cal-sky__fade { position: absolute; left: 0; right: 0; top: 30%; height: 24%; }
+      .cal-cap { font-size: 0.75rem; color: var(--df-ink-tertiary); padding: 8px 10px; background: var(--df-bg-surface); }
+
+      /* =====================================================================
+         TYPOGRAPHY SPECIMEN
+         ===================================================================== */
+      .type-row {
+        display: grid;
+        grid-template-columns: 230px 1fr;
+        gap: 32px;
+        align-items: baseline;
+        padding: 26px 0;
+        border-top: 1px solid var(--df-border-subtle);
+      }
+      .type-spec { font-size: 0.78rem; color: var(--df-ink-tertiary); line-height: 1.5; font-variant-numeric: tabular-nums; }
+      .type-spec strong { display: block; font-size: 0.85rem; color: var(--df-ink-primary); margin-bottom: 4px; }
+
+      /* =====================================================================
+         COMPONENTS: BUTTONS, HEADERS, MODAL FORM
+         ===================================================================== */
+      .btn-df {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 0 24px;
+        border-radius: var(--df-radius-pill);
+        font-size: 0.9375rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        cursor: pointer;
+        border: 1px solid transparent;
+        text-decoration: none;
+        transition: background-color var(--df-dur-micro) ease, color var(--df-dur-micro) ease, border-color var(--df-dur-micro) ease, transform var(--df-dur-micro) ease;
+      }
+      .btn-df--primary { background: var(--df-brand-primary); color: var(--df-on-brand); }
+      .btn-df--primary:hover { background: var(--df-brand-hover); }
+      .btn-df--primary:active { background: var(--df-brand-pressed); transform: translateY(1px); }
+      .btn-df--primary:focus-visible { outline: none; box-shadow: var(--df-focus-ring); }
+      .btn-df--primary-hover { background: var(--df-brand-hover); color: var(--df-on-brand); }
+      .btn-df--secondary { background: transparent; color: var(--df-brand-primary); border-color: var(--df-brand-primary); }
+      .btn-df--secondary:hover { background: var(--df-brand-soft); }
+      .btn-df--ghost { background: transparent; color: var(--df-ink-primary); padding: 0 8px; min-height: 44px; border-radius: var(--df-radius-xs); }
+      .btn-df--ghost:hover { color: var(--df-brand-primary); }
+      .btn-df--sm { min-height: 40px; padding: 0 18px; font-size: 0.875rem; }
+      .btn-df--disabled { background: var(--df-bg-surface-alt); color: var(--df-ink-tertiary); cursor: not-allowed; }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 16px 0 36px; }
+
+      .comp-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: start; }
+      .hdr-mock {
+        border: 1px solid var(--df-border-subtle);
+        border-radius: var(--df-radius-sm);
+        overflow: hidden;
+        background: rgba(252, 243, 234, 0.94);
+        margin-bottom: 16px;
+        position: relative;
+      }
+      .hdr-mock__bar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 24px;
+      }
+      .hdr-mock__bar--desk { height: 64px; }
+      .hdr-mock__bar--mob { height: 56px; max-width: 390px; width: 100%; border-right: 1px dashed var(--df-border-default); }
+      .hdr-mock__rail { height: 2px; background: var(--df-border-subtle); }
+      .hdr-mock__rail > span { display: block; height: 100%; background: var(--df-brand-primary); }
+      .hdr-mock__links { display: flex; align-items: center; gap: 28px; font-size: 0.875rem; font-weight: 500; color: var(--df-ink-secondary); }
+      .hdr-menu-btn {
+        width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer;
+        display: inline-flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 5px;
+      }
+      .hdr-menu-btn span { display: block; height: 1.5px; background: var(--df-ink-primary); border-radius: 2px; }
+      .hdr-label { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--df-ink-tertiary); margin: 0 0 6px; }
+
+      /* Roles Preview */
+      .roles-sample {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0 24px;
+        margin-top: 12px;
+        border-top: 1px solid var(--df-border-subtle);
+      }
+      .roles-sample span {
+        font-size: 0.875rem; font-weight: 500; color: var(--df-ink-secondary);
+        padding: 9px 0; border-bottom: 1px solid var(--df-border-subtle);
+      }
+
+      /* Booking Modal Card Specimen */
+      .modal-card {
+        background: var(--df-bg-surface);
+        border: 1px solid var(--df-border-subtle);
+        border-radius: var(--df-radius-lg);
+        padding: 32px;
+        box-shadow: var(--df-shadow-modal);
+        max-width: 440px;
+      }
+      .modal-card__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+      .modal-card__title { font-size: 1.65rem; font-weight: 900; letter-spacing: -0.03em; line-height: 1.08; margin: 0 0 6px; }
+      .modal-card__sub { font-size: 0.9rem; color: var(--df-ink-secondary); margin: 0; line-height: 1.48; }
+      .modal-card__close {
+        width: 44px; height: 44px; flex-shrink: 0; border-radius: var(--df-radius-pill);
+        border: 1px solid var(--df-border-default); background: transparent; color: var(--df-ink-primary);
+        font-size: 1.25rem; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+      }
+      .df-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+      .df-field label { font-size: 0.84rem; font-weight: 700; color: var(--df-ink-primary); }
+      .df-input, .df-select, .df-textarea {
+        width: 100%; font: inherit; font-size: 1rem; color: var(--df-ink-primary);
+        background: var(--df-bg-surface); border: 1px solid var(--df-border-input);
+        border-radius: var(--df-radius-sm); padding: 12px 14px; min-height: 48px;
+      }
+      .df-input::placeholder, .df-textarea::placeholder { color: var(--df-ink-tertiary); opacity: 1; }
+      .df-input--focus { border-color: var(--df-brand-primary); box-shadow: 0 0 0 3px var(--df-brand-soft); outline: none; }
+      .df-input--error { border-color: var(--df-error); }
+      .df-field-err { font-size: 0.8rem; font-weight: 500; color: var(--df-error); margin: 2px 0 0; }
+      .df-phone-row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; }
+      .df-fallback { text-align: center; font-size: 0.82rem; color: var(--df-ink-tertiary); margin: 14px 0 0; }
+      .df-fallback a { color: var(--df-brand-primary); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+      /* =====================================================================
+         DESKTOP 1440×900 FRAME MOCKUPS (scaled via clean 16:10 canvas)
+         ===================================================================== */
+      .desk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+      .desk-frame-wrap { display: flex; flex-direction: column; gap: 10px; }
+      .desk-frame-cap {
+        display: flex; justify-content: space-between; align-items: baseline;
+        font-size: 0.82rem; color: var(--df-ink-secondary);
+      }
+      .desk-frame-cap strong { color: var(--df-ink-primary); }
+      .desk-frame {
+        position: relative;
+        aspect-ratio: 16 / 10;
+        border-radius: var(--df-radius-md);
+        overflow: hidden;
+        border: 1px solid var(--df-border-default);
+        background: var(--df-bg-canvas);
+      }
+      .desk-frame__hdr {
+        position: absolute; top: 0; left: 0; right: 0; height: 7.1%;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 5.5%;
+        background: rgba(252, 243, 234, 0.90);
+        border-bottom: 1px solid rgba(31, 40, 34, 0.06);
+        z-index: 4;
+      }
+      .desk-frame__hdr-links { display: flex; align-items: center; gap: 18px; font-size: 10px; font-weight: 500; color: var(--df-ink-secondary); }
+      .desk-frame__hdr-btn {
+        background: var(--df-brand-primary); color: var(--df-on-brand);
+        font-size: 9px; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+      }
+      .desk-frame__rail {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: rgba(31, 40, 34, 0.07);
+      }
+      .desk-frame__rail > span { display: block; height: 100%; background: var(--df-brand-primary); }
+      .desk-frame__img {
+        position: absolute; bottom: 0; right: 0; height: 92%; width: auto;
+        z-index: 1;
+      }
+      .desk-frame__copy {
+        position: absolute; left: 5.5%; z-index: 3; max-width: 40%;
+      }
+      .desk-frame__copy--center { top: 53%; transform: translateY(-50%); }
+      .desk-frame__copy--top { top: 13%; }
+      .desk-frame__copy--above-floor { bottom: 22.5%; max-width: 38%; }
+      .desk-frame__copy--narrow { top: 53%; transform: translateY(-50%); max-width: 29%; }
+      .desk-frame__eyebrow {
+        font-size: 8.5px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase;
+        color: var(--df-brand-primary); margin: 0 0 8px; font-variant-numeric: tabular-nums;
+      }
+      .desk-frame__h {
+        font-size: clamp(20px, 2.15vw, 31px); font-weight: 900; letter-spacing: -0.035em;
+        line-height: 1.04; color: var(--df-ink-primary); margin: 0 0 10px;
+      }
+      .desk-frame__h--narrow { font-size: clamp(17px, 1.75vw, 25px); }
+      .desk-frame__p { font-size: 11px; line-height: 1.55; color: var(--df-ink-secondary); margin: 0 0 14px; max-width: 32ch; }
+      .desk-frame__cta {
+        display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 999px;
+        background: var(--df-brand-primary); color: var(--df-on-brand); font-size: 10px; font-weight: 700;
+      }
+      .desk-frame__cue {
+        position: absolute; left: 5.5%; bottom: 4.5%; z-index: 3;
+        font-size: 8.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--df-ink-tertiary); display: inline-flex; align-items: center; gap: 6px;
+      }
+      .desk-frame__roles {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px;
+        border-top: 1px solid rgba(31, 40, 34, 0.12); margin-top: 6px;
+      }
+      .desk-frame__roles span {
+        font-size: 8px; font-weight: 500; color: var(--df-ink-secondary);
+        padding: 4px 0; border-bottom: 1px solid rgba(31, 40, 34, 0.12);
+      }
+
+      /* Closing Desk Mockup */
+      .desk-closing {
+        position: relative; aspect-ratio: 16 / 10; border-radius: var(--df-radius-md);
+        overflow: hidden; border: 1px solid var(--df-border-default);
+        background: var(--df-bg-secondary);
+        display: grid; grid-template-columns: 1fr 1.1fr; align-items: center;
+        padding: 0 5.5%; gap: 24px;
+      }
+      .desk-closing__list { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-direction: column; gap: 5px; }
+      .desk-closing__list li { font-size: 10px; color: var(--df-ink-secondary); display: flex; align-items: center; gap: 7px; }
+      .desk-closing__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--df-brand-primary); flex-shrink: 0; }
+      .desk-closing__media { border-radius: 14px; overflow: hidden; border: 1px solid var(--df-border-subtle); background: #FBF1E8; }
+      .desk-closing__media img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: 86% 42%; }
+      .desk-closing__foot {
+        position: absolute; bottom: 0; left: 0; right: 0; padding: 10px 5.5%;
+        border-top: 1px solid var(--df-border-subtle);
+        display: flex; justify-content: space-between; align-items: center;
+        font-size: 8.5px; color: var(--df-ink-tertiary); background: var(--df-bg-sandstone);
+      }
+
+      /* =====================================================================
+         MOBILE 390×844 EXACT PHONE FRAMES
+         ===================================================================== */
+      .phone-strip {
+        display: grid;
+        grid-template-columns: repeat(3, 390px);
+        gap: 32px;
+        justify-content: center;
+        overflow-x: auto;
+        padding: 12px 4px 24px;
+      }
+      @media (max-width: 1280px) {
+        .phone-strip { grid-template-columns: repeat(2, 390px); }
+      }
+      @media (max-width: 860px) {
+        .phone-strip { grid-template-columns: 1fr; justify-items: center; }
+        .cover-grid, .cal-grid, .comp-split, .desk-grid, .pillars { grid-template-columns: 1fr; }
+        .type-row { grid-template-columns: 1fr; gap: 8px; }
+      }
+      .phone-wrap { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+      .phone-label { font-size: 0.82rem; color: var(--df-ink-secondary); width: 390px; max-width: 100%; display: flex; justify-content: space-between; }
+      .phone-label strong { color: var(--df-ink-primary); }
+
+      /* EXACT 390×844 Mobile Canvas */
+      .phone {
+        width: 390px;
+        height: 844px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 40px;
+        border: 8px solid #1E2521;
+        box-shadow: var(--df-shadow-phone);
+        background: var(--df-bg-canvas);
+        flex-shrink: 0;
+      }
+      .phone__hdr {
+        position: absolute; top: 0; left: 0; right: 0; height: 56px;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 0 24px; z-index: 10;
+        background: rgba(252, 243, 234, 0.90);
+        border-bottom: 1px solid rgba(31, 40, 34, 0.06);
+      }
+      .phone__hdr--sun {
+        background: rgba(253, 243, 217, 0.72);
+        border-bottom-color: rgba(31, 40, 34, 0.05);
+      }
+      .phone__hdr-rail { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: rgba(31, 40, 34, 0.07); }
+      .phone__hdr-rail > span { display: block; height: 100%; background: var(--df-brand-primary); }
+      .phone__hdr-actions { display: flex; align-items: center; gap: 8px; }
+      .phone__book-sm {
+        display: inline-flex; align-items: center; justify-content: center;
+        height: 36px; padding: 0 14px; border-radius: 999px;
+        background: var(--df-brand-primary); color: var(--df-on-brand);
+        font-size: 0.78rem; font-weight: 700; letter-spacing: -0.01em;
+      }
+
+      /* Upper Editorial Text Zone */
+      .phone__copy {
+        position: absolute;
+        left: 24px; right: 24px;
+        top: 100px;
+        z-index: 5;
+      }
+      .phone__copy--mid-breath { top: 120px; }
+      .phone__eyebrow {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: var(--df-brand-primary);
+        margin: 0 0 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .phone__h {
+        font-size: 2.375rem; /* 38px */
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.035em;
+        color: var(--df-ink-primary);
+        margin: 0 0 14px;
+        text-wrap: balance;
+      }
+      .phone__p {
+        font-size: 1.03125rem; /* 16.5px */
+        font-weight: 400;
+        line-height: 1.54;
+        letter-spacing: -0.005em;
+        color: var(--df-ink-secondary);
+        margin: 0;
+        max-width: 30ch;
+      }
+      .phone__cta {
+        margin-top: 22px;
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 48px; padding: 0 24px; border-radius: 999px;
+        background: var(--df-brand-primary); color: var(--df-on-brand);
+        font-size: 0.9375rem; font-weight: 700; letter-spacing: -0.01em;
+      }
+      .phone__trust {
+        margin-top: 12px;
+        font-size: 0.78rem; font-weight: 500; color: var(--df-ink-tertiary);
+      }
+
+      /* Lower Illustration Zone */
+      .phone__art {
+        position: absolute; left: 0; right: 0; bottom: 0;
+        overflow: hidden; z-index: 2;
+      }
+      .phone__art img { display: block; max-width: none; }
+      .phone__fade {
+        position: absolute; left: 0; right: 0; top: 0; height: 48px; z-index: 3; pointer-events: none;
+      }
+      .phone__floor-ext {
+        position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+      }
+
+      /* Quiet Bottom Chapter Wayfinder */
+      .phone__dock {
+        position: absolute; left: 24px; right: 24px; bottom: 20px; z-index: 8;
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--df-ink-tertiary); font-variant-numeric: tabular-nums;
+      }
+      .phone__scroll-line {
+        width: 28px; height: 1px; background: var(--df-ink-tertiary); display: inline-block; margin-left: 8px; vertical-align: middle;
+      }
+      .phone__dots { display: flex; gap: 5px; align-items: center; }
+      .phone__dots i { display: block; width: 4px; height: 4px; border-radius: 50%; background: rgba(31, 40, 34, 0.22); }
+      .phone__dots i.is-on { width: 16px; border-radius: 99px; background: var(--df-brand-primary); }
+
+      /* Mobile Closing Screen */
+      .phone-closing {
+        background: var(--df-bg-secondary);
+        display: flex; flex-direction: column;
+        padding: 76px 24px 28px;
+        height: 100%;
+      }
+      .phone-closing__media {
+        border-radius: 18px; overflow: hidden; border: 1px solid var(--df-border-subtle);
+        background: #FBF1E8; margin-bottom: 26px;
+      }
+      .phone-closing__media img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: 86% 42%; }
+      .phone-closing__list { list-style: none; padding: 0; margin: 18px 0 24px; display: flex; flex-direction: column; gap: 10px; }
+      .phone-closing__list li { font-size: 0.92rem; color: var(--df-ink-secondary); display: flex; align-items: center; gap: 10px; }
+      .phone-closing__list b { width: 7px; height: 7px; border-radius: 50%; background: var(--df-brand-primary); flex-shrink: 0; }
+      .phone-closing__btn {
+        width: 100%; min-height: 52px; border-radius: 999px; border: 0;
+        background: var(--df-brand-primary); color: var(--df-on-brand);
+        font-size: 0.96rem; font-weight: 700;
+      }
+      .phone-closing__foot {
+        margin-top: auto; padding-top: 20px; border-top: 1px solid var(--df-border-subtle);
+        display: flex; align-items: center; justify-content: space-between;
+        font-size: 0.78rem; color: var(--df-ink-tertiary);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Spec Navigation -->
+    <nav class="spec-nav" aria-label="Design system sections">
+      <span class="brand-wordmark" style="font-size: 1.4rem;">
+        <span>d</span>
+        <svg class="brand-o" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+          <path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/>
+          <path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/>
+          <path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/>
+        </svg>
+        <span>mainfit</span>
+      </span>
+      <div class="spec-nav__links">
+        <a href="#palette">Colour</a>
+        <a href="#typography">Typography</a>
+        <a href="#components">Components</a>
+        <a href="#desktop">Desktop</a>
+        <a href="#mobile">Mobile 390×844</a>
+      </div>
+      <span class="spec-nav__tag">Design System v1.0</span>
+    </nav>
+
+    <!-- ================================================================
+         1. COVER & BRAND PHILOSOPHY
+         ================================================================ -->
+    <section class="band band--forest">
+      <div class="band__inner cover-grid">
+        <div>
+          <p class="eyebrow">Design System Specification · Isolated Preview</p>
+          <h1 class="cover-h1">Quiet confidence.<br/>Clinical care.<br/>Human warmth.</h1>
+          <p style="font-size:1.1rem;line-height:1.6;color:#E2EFE8;max-width:48ch;margin:0 0 36px;">
+            An editorial healthcare visual system crafted around the existing <strong style="color:#FFFCF7">domainfit</strong> animation canvas — uniting botanical calm, sharp typographic authority, and effortless 390×844 mobile rhythm without altering a single frame.
+          </p>
+          <dl class="cover-meta">
+            <div><dt>Typography</dt><dd>Creato Display (400–900)</dd></div>
+            <div><dt>Primary Canvas</dt><dd>#FCF3EA Linen Canvas</dd></div>
+            <div><dt>Action Accent</dt><dd>#234F3D Domain Forest</dd></div>
+          </dl>
+        </div>
+        <div class="logo-lockups">
+          <div class="lockup lockup--light">
+            <span class="brand-wordmark" style="font-size:2rem;">
+              <span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span>
+            </span>
+            <span class="lockup__cap">Primary · On Linen</span>
+          </div>
+          <div class="lockup lockup--paper">
+            <span class="brand-wordmark" style="font-size:2rem;">
+              <span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span>
+            </span>
+            <span class="lockup__cap">Clinical · Forest</span>
+          </div>
+          <div class="lockup lockup--dark">
+            <span class="brand-wordmark" style="font-size:2rem;">
+              <span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span>
+            </span>
+            <span class="lockup__cap">Inverse · Charcoal</span>
+          </div>
+          <div class="lockup lockup--sage">
+            <svg width="56" height="56" viewBox="0 0 100 100" fill="none" aria-label="domainfit triangle emblem">
+              <path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/>
+              <path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/>
+              <path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/>
+            </svg>
+            <span class="lockup__cap">Standalone Emblem</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band band--paper">
+      <div class="band__inner">
+        <p class="eyebrow">01 · Creative Philosophy</p>
+        <h2 class="band__title">One calm room, never a dashboard.</h2>
+        <p class="band__lead">Inspired by Apple’s pacing, Oura’s quiet clinical poise, Headspace’s human warmth, Aesop’s typographic restraint, and Function Health’s structured credibility — distilled into an original warm-linen botanical healthcare system.</p>
+        <div class="pillars">
+          <div class="pillar"><div class="pillar__num">01</div><h3 class="pillar__title">Frame-First Colour</h3><p class="pillar__copy">Every chrome surface is calibrated mathematically to the median animation wall (#FCF1E9) so the illustration owns the viewport seamlessly.</p></div>
+          <div class="pillar"><div class="pillar__num">02</div><h3 class="pillar__title">Editorial Restraint</h3><p class="pillar__copy">No decorative card stacks, glassmorphism, or heavy shadows. Hierarchy comes from Creato Display scale, hairlines, and purposeful whitespace.</p></div>
+          <div class="pillar"><div class="pillar__num">03</div><h3 class="pillar__title">Clinical Credibility</h3><p class="pillar__copy">Deep botanical forest green (#234F3D, 9.09:1 contrast) replaces the failing teal (#1b8a82, 3.72:1), elevating every action and caption to AA/AAA standards.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         2. COLOUR SYSTEM + FRAME CALIBRATION PROOF
+         ================================================================ -->
+    <section class="band" id="palette">
+      <div class="band__inner">
+        <p class="eyebrow">02 · Colour System</p>
+        <h2 class="band__title">Refined against the real animation frames.</h2>
+        <p class="band__lead">Sampling 30 frames across all 10 chapters revealed a warm linen wall median of #FCF1E9 (not yellow-cream #F8F1DE), floor median #FAE9D7, espresso ink #342A20, sage-mint accents #72B9A5, and oak timber #E2B88A.</p>
+
+        <div class="swatch-group-label">Core Surfaces &amp; Canvases</div>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__chip" style="background:#FCF3EA"></div><div class="swatch__body"><p class="swatch__name">Linen Canvas</p><p class="swatch__hex">--df-bg-canvas · #FCF3EA</p><p class="swatch__meta">Header, primary background. RGB dist 2.2 from median wall #FCF1E9.</p></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#FCF0E2"></div><div class="swatch__body"><p class="swatch__name">Warm Cream</p><p class="swatch__hex">--df-bg-secondary · #FCF0E2</p><p class="swatch__meta">Closing #orientation handoff. RGB dist 3.5 from Ch 10 edge.</p></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#F6EBE0"></div><div class="swatch__body"><p class="swatch__name">Warm Sandstone</p><p class="swatch__hex">--df-bg-sandstone · #F6EBE0</p><p class="swatch__meta">Footer &amp; alternate tonal band echoing floor #FAE9D7.</p></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#FFFCF7"></div><div class="swatch__body"><p class="swatch__name">Warm Paper</p><p class="swatch__hex">--df-bg-surface · #FFFCF7</p><p class="swatch__meta">Booking modal, form inputs, elevated cards.</p></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#F4EAE0"></div><div class="swatch__body"><p class="swatch__name">Muted Linen</p><p class="swatch__hex">--df-bg-surface-alt · #F4EAE0</p><p class="swatch__meta">Disabled controls, secondary pills, hairline bands.</p></div></div>
+        </div>
+
+        <div class="swatch-group-label">Ink, Brand Forest &amp; Earth Accents</div>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__chip" style="background:#1F2822"></div><div class="swatch__body"><p class="swatch__name">Botanical Charcoal</p><p class="swatch__hex">--df-ink-primary · #1F2822</p><p class="swatch__meta">Headlines, logo, body emphasis.</p><span class="badge-aa">13.83:1 AAA</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#4A564D"></div><div class="swatch__body"><p class="swatch__name">Slate Sage</p><p class="swatch__hex">--df-ink-secondary · #4A564D</p><p class="swatch__meta">Supporting copy, nav links, form hints.</p><span class="badge-aa">7.02:1 AAA</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#5E6A60"></div><div class="swatch__body"><p class="swatch__name">Quiet Moss</p><p class="swatch__hex">--df-ink-tertiary · #5E6A60</p><p class="swatch__meta">Captions, placeholders, footer meta.</p><span class="badge-aa">5.17:1 AA</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#234F3D"></div><div class="swatch__body"><p class="swatch__name">Domain Forest</p><p class="swatch__hex">--df-brand-primary · #234F3D</p><p class="swatch__meta">Primary CTA, active progress, eyebrows.</p><span class="badge-aa">9.09:1 AAA</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#193D2E"></div><div class="swatch__body"><p class="swatch__name">Canopy Hover</p><p class="swatch__hex">--df-brand-hover · #193D2E</p><p class="swatch__meta">Button hover &amp; active anchor state.</p><span class="badge-aa">11.74:1 AAA</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#E7EFEA"></div><div class="swatch__body"><p class="swatch__name">Mist Sage</p><p class="swatch__hex">--df-brand-soft · #E7EFEA</p><p class="swatch__meta">Focus halo, quiet badge background.</p><span class="badge-aa">7.94:1 AAA w/ Forest</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#8A5E34"></div><div class="swatch__body"><p class="swatch__name">Warm Oak</p><p class="swatch__hex">--df-accent-oak · #8A5E34</p><p class="swatch__meta">Editorial warmth echoing oak bench.</p><span class="badge-aa">5.13:1 AA</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#72B9A5"></div><div class="swatch__body"><p class="swatch__name">Wristband Mint</p><p class="swatch__hex">--df-brand-mint-art · #72B9A5</p><p class="swatch__meta">Sampled from stickman wristband.</p><span class="badge-art">Artwork Ref Only</span></div></div>
+        </div>
+
+        <div class="swatch-group-label">Semantic States &amp; Borders</div>
+        <div class="swatch-grid">
+          <div class="swatch"><div class="swatch__chip" style="background:#1E6548"></div><div class="swatch__body"><p class="swatch__name">Success</p><p class="swatch__hex">--df-success · #1E6548</p><span class="badge-aa">6.82:1 AA</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#8A530D"></div><div class="swatch__body"><p class="swatch__name">Warning</p><p class="swatch__hex">--df-warning · #8A530D</p><span class="badge-aa">6.17:1 AA</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#A32E22"></div><div class="swatch__body"><p class="swatch__name">Error (Tomato-tuned)</p><p class="swatch__hex">--df-error · #A32E22</p><span class="badge-aa">6.91:1 AA</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#1F556D"></div><div class="swatch__body"><p class="swatch__name">Info</p><p class="swatch__hex">--df-info · #1F556D</p><span class="badge-aa">7.96:1 AAA</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#8D8277"></div><div class="swatch__body"><p class="swatch__name">Input Border</p><p class="swatch__hex">--df-border-input · #8D8277</p><span class="badge-aa">3.67:1 UI Pass</span></div></div>
+          <div class="swatch"><div class="swatch__chip" style="background:#E4D9CE"></div><div class="swatch__body"><p class="swatch__name">Hairline Divider</p><p class="swatch__hex">--df-border-subtle · #E4D9CE</p><p class="swatch__meta">Decorative structural rules only.</p></div></div>
+        </div>
+
+        <!-- Mathematical Visual Proof Cards -->
+        <div class="cal-grid">
+          <div class="cal-card">
+            <p class="cal-card__head">Calibration A — Header Seamlessness vs. Ch 01 Wall (#FDF6EC)</p>
+            <div class="cal-pair">
+              <div class="cal-box">
+                <div class="cal-box__hdr" style="background:#F8F1DE;color:#4E5A50"><span>Current #F8F1DE</span><span>Δ 15.7</span></div>
+                <img src="../public/stickman-v2/scene-01/frame-019.jpg" alt="Current header seam comparison" />
+                <div class="cal-cap">Visible yellow-cream stripe above warm linen frame.</div>
+              </div>
+              <div class="cal-box">
+                <div class="cal-box__hdr" style="background:#FCF3EA;color:#234F3D"><span>Refined #FCF3EA</span><span>Δ 3.7</span></div>
+                <img src="../public/stickman-v2/scene-01/frame-019.jpg" alt="Refined header seamless match" />
+                <div class="cal-cap">Continuous warm linen room with hairline separation.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cal-card">
+            <p class="cal-card__head">Calibration B — Ch 09 Mobile Sunlit Sky (Eliminates Color Cliff)</p>
+            <div class="cal-pair">
+              <div class="cal-box">
+                <div class="cal-sky">
+                  <div class="cal-sky__fill" style="background:#FFFEEF"></div>
+                  <img src="../public/stickman-v2/scene-09/frame-120.jpg" alt="Current white cliff above scene 09" />
+                  <div class="cal-sky__fade" style="background:linear-gradient(180deg,#FFFEEF 0%,rgba(255,254,239,0) 100%)"></div>
+                </div>
+                <div class="cal-cap">Current #FFFEEF (Δ 65.3) — harsh white-to-amber cliff.</div>
+              </div>
+              <div class="cal-box">
+                <div class="cal-sky">
+                  <div class="cal-sky__fill" style="background:linear-gradient(118deg,#FEF6DB 0%,#F7DFBC 52%,#F6DDBF 100%)"></div>
+                  <img src="../public/stickman-v2/scene-09/frame-120.jpg" alt="Refined sunlit gradient above scene 09" />
+                  <div class="cal-sky__fade" style="background:linear-gradient(180deg,#F7E0BF 0%,rgba(247,224,191,0) 100%)"></div>
+                </div>
+                <div class="cal-cap">Refined Sun Wash (Δ 12.5) — unbroken morning glow.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         3. TYPOGRAPHY SPECIMEN
+         ================================================================ -->
+    <section class="band band--paper" id="typography">
+      <div class="band__inner">
+        <p class="eyebrow">03 · Typography Hierarchy · Creato Display</p>
+        <h2 class="band__title">Editorial weight, disciplined rhythm.</h2>
+        <p class="band__lead">Self-hosted Creato Display (400 / 500 / 700 / 900; Note: weight 800 is not in the font pack, so Display uses 900 Black directly). Convert to WOFF2 and preload 700 + 900 + 400/500 for zero swap flicker.</p>
+
+        <div class="type-row">
+          <div class="type-spec"><strong>Hero Display (H1)</strong>Desk: clamp(48px, 4.4vw, 66px)<br/>Mob: clamp(36px, 9.7vw, 44px)<br/>Weight 900 · LH 1.03–1.05 · -0.038em</div>
+          <div style="font-size:clamp(2.25rem,4.4vw,4.125rem);font-weight:900;line-height:1.03;letter-spacing:-0.038em;color:var(--df-ink-primary)">Start where you are</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>Chapter Heading (H2)</strong>Desk: clamp(42px, 3.6vw, 54px)<br/>Mob: clamp(34px, 9.2vw, 40px)<br/>Weight 900 · LH 1.05–1.07 · -0.035em</div>
+          <div style="font-size:clamp(2.125rem,3.6vw,3.375rem);font-weight:900;line-height:1.05;letter-spacing:-0.035em;color:var(--df-ink-primary);text-wrap:balance">Personalised workouts, five days a week</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>Closing Headline (H2)</strong>Desk: clamp(44px, 3.8vw, 58px)<br/>Mob: 36px · Max 15ch<br/>Weight 900 · LH 1.04 · -0.035em</div>
+          <div style="font-size:clamp(2.1rem,3.4vw,3.2rem);font-weight:900;line-height:1.05;letter-spacing:-0.035em;max-width:15ch;text-wrap:balance">Your free 15-minute orientation.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>Lead / Support Copy</strong>Desk: 18px · Mob: 16.5px<br/>Weight 400 (Medium 500 on hero)<br/>LH 1.55 · Max 34ch · -0.005em</div>
+          <div style="font-size:1.125rem;font-weight:400;line-height:1.55;letter-spacing:-0.005em;color:var(--df-ink-secondary);max-width:34ch">Build a customised nutrition plan around the food you prepare at home.</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>Chapter Eyebrow &amp; Index</strong>12px (0.75rem) · All-caps<br/>Weight 700 · LH 1.2 · +0.10em<br/>tabular-nums · #234F3D</div>
+          <div style="font-size:0.75rem;font-weight:700;letter-spacing:0.10em;text-transform:uppercase;color:var(--df-brand-primary);font-variant-numeric:tabular-nums">05 / 10 &nbsp;—&nbsp; Mental Sanctuary</div>
+        </div>
+        <div class="type-row">
+          <div class="type-spec"><strong>Button Label / Micro-Caption</strong>Btn: 15px · Weight 700 · -0.01em<br/>Meta: 13px · Weight 500 · LH 1.45<br/>#5E6A60 (5.17:1 AA)</div>
+          <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center;">
+            <span class="btn-df btn-df--primary">Book Free 15-Min Orientation</span>
+            <span style="font-size:0.8125rem;font-weight:500;color:var(--df-ink-tertiary)">No obligation · Online from home · Clinician-guided</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         4. COMPONENTS: BUTTONS, HEADERS, BOOKING MODAL
+         ================================================================ -->
+    <section class="band" id="components">
+      <div class="band__inner">
+        <p class="eyebrow">04 · Core Components</p>
+        <h2 class="band__title">Tactile, accessible, unhurried.</h2>
+        <p class="band__lead">Every interactive control meets a minimum 44×44px touch footprint on mobile (48px for primary actions) with explicit :hover, :active, :focus-visible, and :disabled states.</p>
+
+        <div class="swatch-group-label">Button Hierarchy &amp; States</div>
+        <div class="btn-row">
+          <button type="button" class="btn-df btn-df--primary">Primary Default</button>
+          <button type="button" class="btn-df btn-df--primary-hover">Hover (#193D2E)</button>
+          <button type="button" class="btn-df btn-df--secondary">Secondary Outline</button>
+          <button type="button" class="btn-df btn-df--ghost">Quiet Text Action →</button>
+          <button type="button" class="btn-df btn-df--primary btn-df--sm">Header Pill (40px)</button>
+          <button type="button" class="btn-df btn-df--disabled" disabled>Disabled</button>
+        </div>
+
+        <div class="comp-split">
+          <div>
+            <div class="swatch-group-label" style="margin-top:0">Header Specifications</div>
+            <p class="hdr-label">Desktop (1440px · 64px height · 1px bottom progress hairline)</p>
+            <div class="hdr-mock">
+              <div class="hdr-mock__bar hdr-mock__bar--desk">
+                <span class="brand-wordmark" style="font-size:1.45rem;"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <div class="hdr-mock__links">
+                  <span>Programme</span>
+                  <span>Clinical Panel</span>
+                  <span class="btn-df btn-df--primary btn-df--sm">Book Free 15-Min Orientation</span>
+                </div>
+              </div>
+              <div class="hdr-mock__rail"><span style="width:42%"></span></div>
+            </div>
+
+            <p class="hdr-label">Mobile Hero State (390px · 56px height · zero duplicate CTA on load)</p>
+            <div class="hdr-mock" style="max-width:390px">
+              <div class="hdr-mock__bar hdr-mock__bar--mob" style="border-right:0">
+                <span class="brand-wordmark" style="font-size:1.38rem;"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <button class="hdr-menu-btn" aria-label="Open chapters"><span style="width:20px"></span><span style="width:13px"></span></button>
+              </div>
+              <div class="hdr-mock__rail"><span style="width:6%"></span></div>
+            </div>
+
+            <p class="hdr-label">Mobile Scrolled State (post-hero p &gt; 0.08 · compact “Book” pill revealed)</p>
+            <div class="hdr-mock" style="max-width:390px">
+              <div class="hdr-mock__bar hdr-mock__bar--mob" style="border-right:0">
+                <span class="brand-wordmark" style="font-size:1.38rem;"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <div class="phone__hdr-actions">
+                  <span class="phone__book-sm">Book Free</span>
+                  <button class="hdr-menu-btn" aria-label="Open chapters" style="width:40px"><span style="width:18px"></span><span style="width:12px"></span></button>
+                </div>
+              </div>
+              <div class="hdr-mock__rail"><span style="width:52%"></span></div>
+            </div>
+
+            <div class="swatch-group-label">Clinical Panel Role Layout (Sample Placeholders Only)</div>
+            <p style="font-size:0.84rem;color:var(--df-ink-tertiary);margin:0;">Populates once customer supplies approved roles in <code>clinicalRoles.ts</code>:</p>
+            <div class="roles-sample">
+              <span>Role 01 (Pending Approval)</span><span>Role 02 (Pending Approval)</span>
+              <span>Role 03 (Pending Approval)</span><span>Role 04 (Pending Approval)</span>
+            </div>
+          </div>
+
+          <!-- Booking Modal Form Specimen -->
+          <div class="modal-card" aria-label="Booking modal design specimen">
+            <div class="modal-card__head">
+              <div>
+                <p class="eyebrow" style="margin-bottom:6px">Free Online Session</p>
+                <h3 class="modal-card__title">Book your 15-minute orientation</h3>
+                <p class="modal-card__sub">Complete this brief form to open WhatsApp with our care coordinator.</p>
+              </div>
+              <button type="button" class="modal-card__close" aria-label="Close modal">×</button>
+            </div>
+            <div class="df-field">
+              <label for="pv-name">Full name</label>
+              <input id="pv-name" class="df-input df-input--focus" type="text" placeholder="Focus state — e.g. Priya Menon" />
+            </div>
+            <div class="df-field">
+              <label for="pv-phone">WhatsApp / mobile number</label>
+              <div class="df-phone-row">
+                <select class="df-select" aria-label="Country code"><option>+91</option><option>+971</option><option>+44</option><option>+1</option></select>
+                <input id="pv-phone" class="df-input df-input--error" type="tel" value="9876" aria-invalid="true" />
+              </div>
+              <p class="df-field-err">Enter a valid mobile number with area code.</p>
+            </div>
+            <div class="df-field">
+              <label for="pv-tz">Preferred time zone &amp; city</label>
+              <input id="pv-tz" class="df-input" type="text" placeholder="City, Country (auto-detected IST)" />
+            </div>
+            <button type="button" class="btn-df btn-df--primary" style="width:100%;min-height:52px;margin-top:6px">Continue to WhatsApp</button>
+            <p class="df-fallback">No WhatsApp? <a href="#components">Request a direct call instead</a> · Private &amp; never shared.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         5. DESKTOP 1440×900 FRAME MOCKUPS
+         ================================================================ -->
+    <section class="band band--paper" id="desktop">
+      <div class="band__inner">
+        <p class="eyebrow">05 · Desktop Composition (1440×900)</p>
+        <h2 class="band__title">Editorial left column. Uninterrupted stage right.</h2>
+        <p class="band__lead">Fixes the hero vertical collapse bug, lifts Chapter 7 above the floor molding line, softens Chapter 9’s sunlit ceiling, frames Chapter 10 cleanly with approved-role placeholders, and upgrades the closing band.</p>
+
+        <div class="desk-grid">
+          <!-- Ch 01 Hero -->
+          <div class="desk-frame-wrap">
+            <div class="desk-frame-cap"><strong>Ch 01 · Hero (Fixed Vertical Centering)</strong><span>p = 0.00 · Eyebrow + Scroll Cue</span></div>
+            <div class="desk-frame" style="background:linear-gradient(180deg,#FDF6EC 0%,#FDF6EC 74%,#F9E7CF 74%,#F9E7CF 100%)">
+              <div class="desk-frame__hdr">
+                <span class="brand-wordmark" style="font-size:16px"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <div class="desk-frame__hdr-links"><span>Programme</span><span>Clinical Panel</span><span class="desk-frame__hdr-btn">Book Free 15-Min</span></div>
+                <div class="desk-frame__rail"><span style="width:4%"></span></div>
+              </div>
+              <img class="desk-frame__img" src="../public/stickman-v2/scene-01/frame-019.jpg" alt="Desktop Ch 01 hero" />
+              <div class="desk-frame__copy desk-frame__copy--center">
+                <p class="desk-frame__eyebrow">01 / 10 — Clinically Guided Wellness</p>
+                <h3 class="desk-frame__h">Start where<br/>you are</h3>
+                <p class="desk-frame__p">A coach, a plan, and medical support that fits your everyday life.</p>
+                <span class="desk-frame__cta">Book Free 15-Min Orientation</span>
+              </div>
+              <div class="desk-frame__cue">Scroll to explore <span style="width:20px;height:1px;background:var(--df-ink-tertiary);display:inline-block"></span></div>
+            </div>
+          </div>
+
+          <!-- Ch 07 Daily Habit Tracking -->
+          <div class="desk-frame-wrap">
+            <div class="desk-frame-cap"><strong>Ch 07 · Habits (Cleared Board &amp; Floor Line)</strong><span>p = 0.68 · Sits Between 58%–79%</span></div>
+            <div class="desk-frame" style="background:linear-gradient(180deg,#FDF3EA 0%,#FDF3EA 74%,#F7E7D7 74%,#F7E7D7 100%)">
+              <div class="desk-frame__hdr">
+                <span class="brand-wordmark" style="font-size:16px"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <div class="desk-frame__hdr-links"><span>Programme</span><span>Clinical Panel</span><span class="desk-frame__hdr-btn">Book Free 15-Min</span></div>
+                <div class="desk-frame__rail"><span style="width:68%"></span></div>
+              </div>
+              <img class="desk-frame__img" src="../public/stickman-v2/scene-07/frame-120.jpg" alt="Desktop Ch 07 habits" style="height:82%;bottom:10.5%;right:0" />
+              <div style="position:absolute;left:0;right:0;bottom:0;height:11%;background:#F7E7D7;z-index:1"></div>
+              <div class="desk-frame__copy desk-frame__copy--above-floor" style="bottom:6.5%;max-width:48%">
+                <p class="desk-frame__eyebrow" style="margin-bottom:4px">07 / 10 — Daily Consistency</p>
+                <h3 class="desk-frame__h" style="font-size:23px;margin-bottom:4px">Daily habit tracking</h3>
+                <p class="desk-frame__p" style="margin-bottom:0;font-size:10px;max-width:42ch">See the habits you’ve completed, one calm day at a time.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ch 10 Clinical Panel -->
+          <div class="desk-frame-wrap">
+            <div class="desk-frame-cap"><strong>Ch 10 · Clinical Panel (Narrow Column + Exit Fix)</strong><span>p = 0.96 · Clean fade by 0.995</span></div>
+            <div class="desk-frame" style="background:linear-gradient(180deg,#FAEEE0 0%,#FAEEE0 74%,#FBEDE0 74%,#FBEDE0 100%)">
+              <div class="desk-frame__hdr">
+                <span class="brand-wordmark" style="font-size:16px"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <div class="desk-frame__hdr-links"><span>Programme</span><span>Clinical Panel</span><span class="desk-frame__hdr-btn">Book Free 15-Min</span></div>
+                <div class="desk-frame__rail"><span style="width:97%"></span></div>
+              </div>
+              <img class="desk-frame__img" src="../public/stickman-v2/scene-10/frame-121.jpg" alt="Desktop Ch 10 clinical panel" />
+              <div class="desk-frame__copy desk-frame__copy--narrow">
+                <p class="desk-frame__eyebrow">10 / 10 — Clinical Oversight</p>
+                <h3 class="desk-frame__h desk-frame__h--narrow">The clinical<br/>advisory panel</h3>
+                <p class="desk-frame__p" style="margin-bottom:8px;font-size:10px">Multidisciplinary experts guiding how domainfit supports you.</p>
+                <div class="desk-frame__roles">
+                  <span>Role Slot 01</span><span>Role Slot 02</span>
+                  <span>Role Slot 03</span><span>Role Slot 04</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Closing Orientation Band + Footer -->
+          <div class="desk-frame-wrap">
+            <div class="desk-frame-cap"><strong>Closing · Orientation &amp; Trust Footer</strong><span>#FCF0E2 Seamless Handoff</span></div>
+            <div class="desk-closing">
+              <div>
+                <p class="desk-frame__eyebrow">Free Online Session</p>
+                <h3 class="desk-frame__h" style="max-width:14ch;margin-bottom:10px">Your free 15-minute orientation.</h3>
+                <ul class="desk-closing__list">
+                  <li><span class="desk-closing__dot"></span>Discuss your health goals privately from home</li>
+                  <li><span class="desk-closing__dot"></span>Understand how coaching &amp; clinical review fit your week</li>
+                  <li><span class="desk-closing__dot"></span>No commitment or payment required</li>
+                </ul>
+                <span class="desk-frame__cta">Book Free 15-Min Orientation</span>
+              </div>
+              <div class="desk-closing__media">
+                <img src="../public/orientation-slide.jpg" alt="Online orientation session illustration" />
+              </div>
+              <div class="desk-closing__foot">
+                <span><strong>domainfit</strong> · An initiative of Heracles Fitness</span>
+                <span>Privacy · Terms · Contact · Static view</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         6. MOBILE 390×844 COMPOSITIONS (Exact 1:1 Pixel Frames)
+         ================================================================ -->
+    <section class="band band--alt" id="mobile">
+      <div class="band__inner">
+        <p class="eyebrow">06 · Mobile Composition (Exact 390×844 Frames)</p>
+        <h2 class="band__title">One calm editorial screen per chapter.</h2>
+        <p class="band__lead">24px horizontal margins, refined header rhythm (zero duplicate CTA on first paint), chapter index eyebrow, Creato Display 38px Black headline, generous intentional breathing space, lifted illustration framing, and seamless Ch 09 sunlit sky continuation.</p>
+
+        <div class="phone-strip">
+          <!-- PHONE 1: CH 01 HERO -->
+          <div class="phone-wrap">
+            <div class="phone-label"><strong>Ch 01 · Hero (First Paint)</strong><span>390×844</span></div>
+            <div class="phone" style="background:linear-gradient(180deg,#FCF3EA 0%,#FCF3EA 78%,#F9E7CF 100%)">
+              <div class="phone__hdr">
+                <span class="brand-wordmark" style="font-size:1.38rem"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <button class="hdr-menu-btn" aria-label="Chapters"><span style="width:20px"></span><span style="width:13px"></span></button>
+                <div class="phone__hdr-rail"><span style="width:4%"></span></div>
+              </div>
+              <div class="phone__copy">
+                <p class="phone__eyebrow">01 / 10 &nbsp;·&nbsp; Clinically Guided</p>
+                <h3 class="phone__h">Start where<br/>you are</h3>
+                <p class="phone__p">A coach, a plan, and quiet support that fits your everyday life.</p>
+                <span class="phone__cta">Book Free 15-Min Orientation</span>
+                <p class="phone__trust">Online from home · No obligation</p>
+              </div>
+              <div class="phone__floor-ext" style="height:105px;background:#F9E7CF"></div>
+              <div class="phone__art" style="height:410px;bottom:28px">
+                <img src="../public/stickman-v2/scene-01/frame-019.jpg" alt="Mobile Ch 01 hero" style="height:100%;width:auto;margin-left:-275px" />
+                <div class="phone__fade" style="background:linear-gradient(180deg,#FCF3EA 0%,rgba(252,243,234,0) 100%)"></div>
+              </div>
+              <div class="phone__dock">
+                <span>Scroll to explore<span class="phone__scroll-line"></span></span>
+                <span class="phone__dots"><i class="is-on"></i><i></i><i></i><i></i><i></i></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHONE 2: CH 05 SANCTUARY -->
+          <div class="phone-wrap">
+            <div class="phone-label"><strong>Ch 05 · Mental Sanctuary</strong><span>390×844</span></div>
+            <div class="phone" style="background:linear-gradient(180deg,#FBF0E6 0%,#FBF0E6 80%,#F6E5D0 100%)">
+              <div class="phone__hdr" style="background:rgba(251,240,230,0.90)">
+                <span class="brand-wordmark" style="font-size:1.38rem"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <div class="phone__hdr-actions"><span class="phone__book-sm">Book Free</span><button class="hdr-menu-btn" style="width:40px" aria-label="Chapters"><span style="width:18px"></span><span style="width:12px"></span></button></div>
+                <div class="phone__hdr-rail"><span style="width:50%"></span></div>
+              </div>
+              <div class="phone__copy phone__copy--mid-breath">
+                <p class="phone__eyebrow">05 / 10 &nbsp;·&nbsp; Mental Sanctuary</p>
+                <h3 class="phone__h">Weekly Mental<br/>Sanctuary</h3>
+                <p class="phone__p">Set aside 35 unhurried minutes each Sunday for guided meditation.</p>
+              </div>
+              <div class="phone__floor-ext" style="height:105px;background:#F6E5D0"></div>
+              <div class="phone__art" style="height:375px;bottom:48px">
+                <img src="../public/stickman-v2/scene-05/frame-120.jpg" alt="Mobile Ch 05 meditation" style="height:100%;width:auto;margin-left:-278px" />
+                <div class="phone__fade" style="background:linear-gradient(180deg,#FBF0E6 0%,rgba(251,240,230,0) 100%)"></div>
+              </div>
+              <div class="phone__dock">
+                <span>Sunday · 35 min</span>
+                <span class="phone__dots"><i></i><i></i><i class="is-on"></i><i></i><i></i></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHONE 3: CH 07 HABITS -->
+          <div class="phone-wrap">
+            <div class="phone-label"><strong>Ch 07 · Daily Habits (Void Closed)</strong><span>390×844</span></div>
+            <div class="phone" style="background:linear-gradient(180deg,#FDF3EA 0%,#FDF3EA 78%,#F7E7D7 100%)">
+              <div class="phone__hdr" style="background:rgba(253,243,234,0.90)">
+                <span class="brand-wordmark" style="font-size:1.38rem"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <div class="phone__hdr-actions"><span class="phone__book-sm">Book Free</span><button class="hdr-menu-btn" style="width:40px" aria-label="Chapters"><span style="width:18px"></span><span style="width:12px"></span></button></div>
+                <div class="phone__hdr-rail"><span style="width:68%"></span></div>
+              </div>
+              <div class="phone__copy" style="top:138px">
+                <p class="phone__eyebrow">07 / 10 &nbsp;·&nbsp; Daily Consistency</p>
+                <h3 class="phone__h">Daily habit<br/>tracking</h3>
+                <p class="phone__p">See the habits you’ve completed, one calm day at a time.</p>
+              </div>
+              <div class="phone__floor-ext" style="height:210px;background:#F7E7D7"></div>
+              <div class="phone__art" style="height:242px;bottom:146px">
+                <img src="../public/stickman-v2/scene-07/frame-120.jpg" alt="Mobile Ch 07 habits" style="width:428px;height:auto;margin-left:-34px" />
+                <div class="phone__fade" style="height:32px;background:linear-gradient(180deg,#FDF3EA 0%,rgba(253,243,234,0) 100%)"></div>
+                <div style="position:absolute;left:0;right:0;bottom:0;height:20px;background:linear-gradient(0deg,#F7E7D7 0%,rgba(247,231,215,0) 100%)"></div>
+              </div>
+              <div class="phone__dock">
+                <span>One day at a time</span>
+                <span class="phone__dots"><i></i><i></i><i></i><i class="is-on"></i><i></i></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHONE 4: CH 09 HEALTHY (FIXED SKY GRADIENT!) -->
+          <div class="phone-wrap">
+            <div class="phone-label"><strong>Ch 09 · Healthy &amp; Happy (Fixed Sky)</strong><span>390×844</span></div>
+            <div class="phone" style="background:linear-gradient(118deg,#FEF6DB 0%,#F7DFBC 52%,#F6DDBF 100%)">
+              <div class="phone__hdr phone__hdr--sun">
+                <span class="brand-wordmark" style="font-size:1.38rem"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <div class="phone__hdr-actions"><span class="phone__book-sm">Book Free</span><button class="hdr-menu-btn" style="width:40px" aria-label="Chapters"><span style="width:18px"></span><span style="width:12px"></span></button></div>
+                <div class="phone__hdr-rail"><span style="width:89%"></span></div>
+              </div>
+              <div class="phone__copy phone__copy--mid-breath">
+                <p class="phone__eyebrow">09 / 10 &nbsp;·&nbsp; Lasting Outcomes</p>
+                <h3 class="phone__h">Healthy<br/>and happy</h3>
+                <p class="phone__p">Feel stronger and more confident inside your everyday routine.</p>
+              </div>
+              <div class="phone__floor-ext" style="height:105px;background:#E9C4A0"></div>
+              <div class="phone__art" style="height:410px;bottom:24px">
+                <img src="../public/stickman-v2/scene-09/frame-120.jpg" alt="Mobile Ch 09 healthy" style="height:100%;width:auto;margin-left:-300px" />
+                <div class="phone__fade" style="height:72px;background:linear-gradient(180deg,#F7DFBC 0%,rgba(247,223,188,0) 100%)"></div>
+              </div>
+              <div class="phone__dock" style="color:#4A3D2F">
+                <span>Sustainable progress</span>
+                <span class="phone__dots"><i></i><i></i><i></i><i></i><i class="is-on"></i></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHONE 5: CH 10 CLINICAL PANEL -->
+          <div class="phone-wrap">
+            <div class="phone-label"><strong>Ch 10 · Clinical Panel</strong><span>390×844</span></div>
+            <div class="phone" style="background:linear-gradient(180deg,#FAEEE0 0%,#FAEEE0 78%,#FBEDE0 100%)">
+              <div class="phone__hdr" style="background:rgba(250,238,224,0.92)">
+                <span class="brand-wordmark" style="font-size:1.38rem"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <div class="phone__hdr-actions"><span class="phone__book-sm">Book Free</span><button class="hdr-menu-btn" style="width:40px" aria-label="Chapters"><span style="width:18px"></span><span style="width:12px"></span></button></div>
+                <div class="phone__hdr-rail"><span style="width:98%"></span></div>
+              </div>
+              <div class="phone__copy" style="top:116px">
+                <p class="phone__eyebrow">10 / 10 &nbsp;·&nbsp; Clinical Oversight</p>
+                <h3 class="phone__h">The clinical<br/>advisory panel</h3>
+                <p class="phone__p">Meet the clinicians guiding how domainfit supports every programme.</p>
+                <div class="roles-sample" style="margin-top:20px">
+                  <span>Role Slot 01</span><span>Role Slot 02</span>
+                  <span>Role Slot 03</span><span>Role Slot 04</span>
+                </div>
+              </div>
+              <div class="phone__floor-ext" style="height:110px;background:#FBEDE0"></div>
+              <div class="phone__art" style="height:276px;bottom:62px">
+                <img src="../public/stickman-v2/scene-10/frame-121.jpg" alt="Mobile Ch 10 clinical panel" style="width:490px;height:auto;margin-left:-112px" />
+                <div class="phone__fade" style="height:38px;background:linear-gradient(180deg,#FAEEE0 0%,rgba(250,238,224,0) 100%)"></div>
+              </div>
+              <div class="phone__dock">
+                <span>Multidisciplinary care</span>
+                <span class="phone__dots"><i></i><i></i><i></i><i></i><i class="is-on"></i></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- PHONE 6: CLOSING #orientation -->
+          <div class="phone-wrap">
+            <div class="phone-label"><strong>Closing · Free Orientation</strong><span>390×844</span></div>
+            <div class="phone" style="background:var(--df-bg-secondary)">
+              <div class="phone__hdr" style="background:rgba(252,240,226,0.94)">
+                <span class="brand-wordmark" style="font-size:1.38rem"><span>d</span><svg class="brand-o" viewBox="0 0 100 100" fill="none"><path fill="currentColor" d="M39 1 C40.4 0.8 41.2 1.6 41.2 3.2 V20.5 C41.2 21.8 40.6 22.8 39.2 23.6 C30 29 23.2 38.5 20.6 56.5 C20.3 58.6 19.6 59.8 18 60.7 L4 68.4 C1.8 69.6 0.4 68.4 0.6 65.5 C1.5 40 15.8 14.5 36.8 1.9 C37.6 1.4 38.3 1.1 39 1 Z"/><path fill="currentColor" d="M61 1 C61.7 1.1 62.4 1.4 63.2 1.9 C84.2 14.5 98.5 40 99.4 65.5 C99.6 68.4 98.2 69.6 96 68.4 L82 60.7 C80.4 59.8 79.7 58.6 79.4 56.5 C76.8 38.5 70 29 60.8 23.6 C59.4 22.8 58.8 21.8 58.8 20.5 V3.2 C58.8 1.6 59.6 0.8 61 1 Z"/><path fill="currentColor" d="M25.5 77.2 C26.6 76.7 27.8 76.9 29.5 77.7 C36 80.5 42.8 81.5 50 81.5 C57.2 81.5 64 80.5 70.5 77.7 C72.2 76.9 73.4 76.7 74.5 77.2 L87.8 84.8 C89.8 86 89.6 88.2 87.6 89.8 C76.5 97.6 63.5 100 50 100 C36.5 100 23.5 97.6 12.4 89.8 C10.4 88.2 10.2 86 12.2 84.8 Z"/></svg><span>mainfit</span></span>
+                <button class="hdr-menu-btn" aria-label="Chapters"><span style="width:20px"></span><span style="width:13px"></span></button>
+              </div>
+              <div class="phone-closing">
+                <div class="phone-closing__media">
+                  <img src="../public/orientation-slide.jpg" alt="Online orientation call" />
+                </div>
+                <p class="phone__eyebrow" style="margin-bottom:8px">Free Online Session</p>
+                <h3 class="phone__h" style="font-size:2.15rem">Your free 15-minute orientation.</h3>
+                <p class="phone__p">Talk through your goals online from home with a care coordinator.</p>
+                <ul class="phone-closing__list">
+                  <li><b></b>Private 15-minute video conversation</li>
+                  <li><b></b>Understand coaching &amp; clinical review</li>
+                  <li><b></b>Zero payment or obligation</li>
+                </ul>
+                <button type="button" class="phone-closing__btn">Book Free 15-Min Orientation</button>
+                <div class="phone-closing__foot">
+                  <span>domainfit · Heracles Fitness</span>
+                  <span style="text-decoration:underline;text-underline-offset:3px">Static view</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="band band--paper" style="padding:32px clamp(20px,4vw,56px);text-align:center;border-bottom:0">
+      <p style="font-size:0.84rem;color:var(--df-ink-tertiary);margin:0">
+        Isolated Design System Preview — zero changes made to <code>src/</code>, <code>public/</code>, or production animations. Pair with <strong>DESIGN_SYSTEM.md</strong>.
+      </p>
+    </footer>
+  </body>
+</html>
