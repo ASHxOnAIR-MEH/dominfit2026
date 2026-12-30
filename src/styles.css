@@ -46,12 +46,14 @@
   --df-ink-secondary:   #4A564D; /* Slate Sage (7.02:1 AAA on canvas) */
   --df-ink-tertiary:    #5E6A60; /* Quiet Moss (5.17:1 AA on canvas, 5.54:1 on surface) */
 
-  /* Botanical Brand Actions */
-  --df-brand-primary:   #234F3D; /* Domain Forest (9.09:1 AAA w/ on-brand, 8.48:1 on canvas) */
-  --df-brand-hover:     #193D2E; /* Canopy Hover (11.74:1 AAA) */
-  --df-brand-pressed:   #132F23; /* Deep Pine (14.07:1 AAA) */
-  --df-brand-soft:      #E7EFEA; /* Mist Sage — focus ring wash & quiet fills */
-  --df-on-brand:        #FFFCF7;
+  /* Brand Actions — Pantone 2027 Aqua Splash (#85CED1) + Logo Aqua (#00ACB4) */
+  --df-brand-primary:   #85CED1; /* Pantone 14-4812 Aqua Splash 2027 (9.20:1 AAA w/ on-brand) */
+  --df-brand-hover:     #6CC0C4; /* Aqua Splash Hover (7.9:1 AAA) */
+  --df-brand-pressed:   #52B0B5; /* Aqua Splash Active */
+  --df-brand-logo:      #00ACB4; /* Signature logo 3-segment triangle "o" aqua */
+  --df-brand-ink:       #0F6A70; /* Accessible Deep Aqua for eyebrows, links & focus rings (5.64:1 AA) */
+  --df-brand-soft:      #E3F3F4; /* Aqua Mist — focus ring wash & quiet fills */
+  --df-on-brand:        #102325; /* Deep Ocean Charcoal on Aqua Splash pills */
 
   /* Borders & Semantic */
   --df-border-subtle:   #E4D9CE;
@@ -69,7 +71,7 @@
 
   /* Elevation & Focus */
   --df-shadow-modal:    0 24px 60px rgba(31, 40, 34, 0.16), 0 2px 6px rgba(31, 40, 34, 0.05);
-  --df-focus-ring:      0 0 0 3px var(--df-bg-surface), 0 0 0 5px var(--df-brand-primary);
+  --df-focus-ring:      0 0 0 3px var(--df-bg-surface), 0 0 0 5px var(--df-brand-ink);
 
   color-scheme: light;
 }
@@ -92,7 +94,7 @@ img { display: block; max-width: 100%; }
 a { color: inherit; }
 
 :focus-visible {
-  outline: 2px solid var(--df-brand-primary);
+  outline: 2px solid var(--df-brand-ink);
   outline-offset: 3px;
   border-radius: 6px;
 }
@@ -163,7 +165,7 @@ a { color: inherit; }
   display: block;
   width: 100%;
   height: 100%;
-  background: var(--df-brand-primary);
+  background: var(--df-brand-logo);
   transform-origin: 0% 50%;
   will-change: transform;
 }
@@ -192,6 +194,7 @@ a { color: inherit; }
   height: 0.61em;
   margin: 0 0.03em 0 0.02em;
   transform: translateY(0.03em);
+  color: var(--df-brand-logo);
   flex-shrink: 0;
 }
 
@@ -210,7 +213,7 @@ a { color: inherit; }
   color: var(--df-ink-secondary);
   transition: color 0.18s ease;
 }
-.nav__link:hover { color: var(--df-brand-primary); }
+.nav__link:hover { color: var(--df-brand-ink); }
 
 /* =========================================================================
    BUTTONS — Botanical Forest Green · >= 44px Touch Target · 52px Primary
@@ -232,9 +235,10 @@ a { color: inherit; }
   padding: 0 24px;
   border: 0;
   border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(16, 35, 37, 0.10);
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
 }
 .btn:hover { background: var(--df-brand-hover); }
 .btn:active { background: var(--df-brand-pressed); transform: translateY(1px); }
@@ -250,15 +254,15 @@ a { color: inherit; }
   padding: 0 20px;
   font-size: 0.88rem;
 }
-/* Quiet single-CTA hierarchy on hero: header pill stays subtle outline at y=0, fills solid on scroll */
+/* Quiet single-CTA hierarchy on hero: header pill stays subtle aqua outline at y=0, fills Aqua Splash on scroll */
 .site-header[data-scrolled='0'] .btn--header {
-  background: transparent;
-  color: var(--df-brand-primary);
-  box-shadow: inset 0 0 0 1.25px rgba(35, 79, 61, 0.36);
+  background: rgba(133, 206, 209, 0.16);
+  color: var(--df-brand-ink);
+  box-shadow: inset 0 0 0 1.25px rgba(15, 106, 112, 0.34);
 }
 .site-header[data-scrolled='0'] .btn--header:hover {
   background: var(--df-brand-soft);
-  box-shadow: inset 0 0 0 1.25px var(--df-brand-primary);
+  box-shadow: inset 0 0 0 1.25px var(--df-brand-ink);
 }
 .site-header[data-scrolled='0'] .btn--header:active {
   background: var(--df-brand-primary);
@@ -378,7 +382,7 @@ a { color: inherit; }
   letter-spacing: 0.10em;
   text-transform: uppercase;
   line-height: 1.2;
-  color: var(--df-brand-primary);
+  color: var(--df-brand-ink);
   font-variant-numeric: tabular-nums;
   margin: 0 0 12px;
   will-change: transform, opacity;
@@ -568,7 +572,7 @@ a { color: inherit; }
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--df-brand-primary);
+  background: var(--df-brand-logo);
 }
 .closing__media {
   width: 100%;
@@ -628,7 +632,7 @@ a { color: inherit; }
   text-decoration: none;
   transition: color 0.18s ease;
 }
-.footer__link:hover { color: var(--df-brand-primary); }
+.footer__link:hover { color: var(--df-brand-ink); }
 .motion-toggle {
   min-height: 44px;
   padding: 0 18px;
@@ -643,8 +647,8 @@ a { color: inherit; }
   transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 .motion-toggle:hover {
-  border-color: var(--df-brand-primary);
-  color: var(--df-brand-primary);
+  border-color: var(--df-brand-ink);
+  color: var(--df-brand-ink);
   background: var(--df-brand-soft);
 }
 
@@ -717,8 +721,8 @@ a { color: inherit; }
 }
 .modal__close:hover {
   background: var(--df-brand-soft);
-  border-color: var(--df-brand-primary);
-  color: var(--df-brand-primary);
+  border-color: var(--df-brand-ink);
+  color: var(--df-brand-ink);
 }
 
 .modal__form {
@@ -762,7 +766,7 @@ a { color: inherit; }
 .field input:focus,
 .field textarea:focus {
   outline: none;
-  border-color: var(--df-brand-primary);
+  border-color: var(--df-brand-ink);
   box-shadow: 0 0 0 3px var(--df-brand-soft);
 }
 .field input[aria-invalid='true'],
@@ -981,7 +985,7 @@ a { color: inherit; }
   .mobile-dock__dots i.is-on {
     width: 16px;
     border-radius: 99px;
-    background: var(--df-brand-primary);
+    background: var(--df-brand-logo);
   }
 
   .roles { columns: 1; font-size: 0.88rem; }
